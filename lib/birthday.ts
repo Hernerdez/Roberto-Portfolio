@@ -17,6 +17,8 @@ export interface LogEntry {
   id: string
   name: string
   by: "guest" | "host"
+  /** Host's name, when they gave one on the management page. */
+  who?: string
   text: string
 }
 
@@ -148,7 +150,7 @@ export async function snapshot(): Promise<(Guest & { answer: Answer | null })[]>
   return guests.map((p) => ({ ...p, answer: parseAnswer(stored.get(p.id)) }))
 }
 
-export async function saveAnswer(guest: Guest, a: Answer, by: LogEntry["by"]): Promise<void> {
+export async function saveAnswer(guest: Guest, a: Answer, by: LogEntry["by"], who?: string): Promise<void> {
   const empty = isEmpty(a)
   if (!persistent) {
     if (empty) mem.answers.delete(guest.id)
@@ -158,7 +160,7 @@ export async function saveAnswer(guest: Guest, a: Answer, by: LogEntry["by"]): P
   } else {
     await redis(["HSET", K.answers, guest.id, JSON.stringify(a)])
   }
-  await addLog({ t: Date.now(), id: guest.id, name: guest.name, by, text: describe(empty ? null : a) })
+  await addLog({ t: Date.now(), id: guest.id, name: guest.name, by, ...(who ? { who } : {}), text: describe(empty ? null : a) })
 }
 
 export async function forgetGuest(id: string): Promise<void> {
@@ -188,7 +190,7 @@ export async function addLog(entry: LogEntry): Promise<void> {
   try {
     const latestRaw = persistent ? await redis<string | null>(["LINDEX", K.log, 0]) : mem.log[0]
     const latest = latestRaw ? (JSON.parse(latestRaw) as LogEntry) : null
-    const merge = latest && latest.id === entry.id && latest.by === entry.by && entry.t - latest.t < LOG_MERGE_MS
+    const merge = latest && latest.id === entry.id && latest.by === entry.by && latest.who === entry.who && entry.t - latest.t < LOG_MERGE_MS
     if (!persistent) {
       if (merge) mem.log[0] = raw
       else mem.log.unshift(raw)

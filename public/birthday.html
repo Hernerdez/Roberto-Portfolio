@@ -105,8 +105,15 @@
   .small { color: var(--muted); font-size: .875rem; margin-top: .75rem; }
 
   /* Guest list */
-  .totals { color: var(--muted); margin-bottom: .875rem; }
-  .totals b { color: var(--ink); font-weight: 800; }
+  /* Who's going to what: one card per stop, count on the left, names on the right. */
+  .stats { display: grid; gap: .5rem; margin: .875rem 0 1.25rem; }
+  .stat { display: grid; grid-template-columns: 3.25rem 1fr; column-gap: .875rem; align-items: center; padding: .75rem .875rem; background: var(--card); border: 2px solid var(--line); border-radius: 1rem; }
+  .stat .n { font: 700 2.5rem/1 Fredoka, sans-serif; text-align: center; }
+  :root[data-lights="off"] .stat .n { color: var(--fig); text-shadow: var(--text-glow); }
+  .stat h3 { font-size: 1.125rem; font-weight: 600; }
+  .stat h3 span { font: 700 .8125rem Nunito, sans-serif; color: var(--muted); margin-left: .375rem; }
+  .stat .who { font-size: .9375rem; color: var(--muted); margin-top: .125rem; }
+  .stats .left { color: var(--muted); font-size: .9375rem; }
   .honor { display: flex; align-items: center; gap: .75rem; padding: .625rem .25rem; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 1.1875rem; border-bottom: 2px solid var(--line); }
   .honor svg { width: 2.25rem; height: auto; }
   .honor span { color: var(--muted); font: 500 .9375rem Nunito, sans-serif; margin-left: auto; }
@@ -295,7 +302,7 @@
   <section aria-labelledby="guests-h">
     <h2 id="guests-h">Who's coming</h2>
     <p class="howto">Find your name and tap it to say what you're in for.</p>
-    <p class="totals" id="totals">Loading the guest list…</p>
+    <div class="stats" id="totals"><p class="left">Loading the guest list…</p></div>
     <div class="honor">
       <svg class="glows" viewBox="0 0 60 60" aria-hidden="true"><use href="#head"/></svg>
       Breanna <span>birthday girl</span>
@@ -385,14 +392,19 @@
   }
 
   function render() {
-    var n = { game: 0, ticket: 0, dinner: 0, bar: 0 }, waiting = 0;
-    guests.forEach(function (p) {
-      if (!p.answer) { waiting++; return; }
-      for (var k in n) if (p.answer[k]) n[k]++;
-    });
-    totalsEl.innerHTML = '<b>' + n.game + '</b> for the game room (<b>' + n.ticket + '</b> paid), <b>' +
-      n.dinner + "</b> for Preslee's, <b>" + n.bar + '</b> for the bar. ' +
-      (waiting ? waiting + ' still to answer.' : 'Everyone has answered.');
+    var going = function (f) { return guests.filter(function (p) { return p.answer && p.answer[f]; }); };
+    var names = function (list) { return list.map(function (p) { return esc(p.name); }).join(', '); };
+    var stat = function (title, list, extra) {
+      return '<div class="stat"><span class="n">' + list.length + '</span><div><h3>' + title + (extra ? '<span>' + extra + '</span>' : '') + '</h3>' +
+        '<p class="who">' + (list.length ? names(list) : 'Nobody yet') + '</p></div></div>';
+    };
+    var game = going('game'), waiting = guests.filter(function (p) { return !p.answer; }).length, out = going('out');
+    totalsEl.innerHTML =
+      stat('Game room', game, game.length ? going('ticket').length + ' paid' : '') +
+      stat("Preslee's", going('dinner')) +
+      stat('Grand Prize Bar', going('bar')) +
+      '<p class="left">' + (waiting ? waiting + ' still to answer' : 'Everyone has answered') +
+      (out.length ? ', ' + out.length + " can't make it" : '') + '.</p>';
 
     shown = sig(guests);
     listEl.classList.toggle('editing', guests.some(function (p) { return p.id === openId; }));
@@ -421,7 +433,7 @@
   }
 
   function offline() {
-    totalsEl.textContent = '';
+    totalsEl.innerHTML = '';
     listEl.innerHTML = '<li class="offline">The guest list isn\'t loading right now. Text Roberto to tell him what you\'re in for, or try again in a minute.</li>';
   }
 

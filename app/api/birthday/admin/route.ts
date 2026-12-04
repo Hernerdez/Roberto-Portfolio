@@ -31,6 +31,15 @@ function denied(req: Request): NextResponse | null {
   return null
 }
 
+/** Optional name the host typed on the management page, for the activity log. */
+function hostName(req: Request): string | undefined {
+  try {
+    return cleanName(decodeURIComponent(req.headers.get("x-admin-name") ?? "")) ?? undefined
+  } catch {
+    return undefined
+  }
+}
+
 async function state() {
   return { guests: await snapshot(), log: await getLog(), persistent, discord: discordConfigured }
 }
@@ -69,7 +78,7 @@ export async function POST(req: Request) {
         const answer = readAnswer(body)
         if (!guest) return json({ error: "Unknown guest" }, 400)
         if (!answer) return json({ error: "Each answer must be true or false" }, 400)
-        await saveAnswer(guest, answer, "host")
+        await saveAnswer(guest, answer, "host", hostName(req))
         break
       }
       case "add": {

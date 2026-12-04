@@ -52,6 +52,16 @@
   .ticks button.cant[aria-pressed=true], .ticks button.got[aria-pressed=true] { background: var(--red); border-color: var(--red); }
   .rename { display: flex; gap: .5rem; margin-top: .5rem; }
   .rename input { flex: 1; }
+  .row { display: flex; align-items: center; flex-wrap: wrap; gap: .375rem .5rem; width: 100%; padding: .125rem 0; background: none; border: 0; text-align: left; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem; }
+  .chip { padding: .0625rem .5rem; border: 1.5px solid var(--fig-line); border-radius: 999px; background: var(--fig); font-size: .8125rem; font-weight: 700; }
+  .chip.got { background: var(--red); border-color: var(--red); }
+  .chip.none, .chip.cant { background: none; border-style: dashed; border-color: var(--muted); color: var(--muted); }
+  .edit { padding: .125rem .625rem; border: 2px solid var(--soft); border-radius: 999px; font-size: .8125rem; font-weight: 800; }
+  .guest.open { margin: .5rem -.5rem; padding: .625rem .75rem .75rem; border: 2px solid var(--line); border-radius: 1rem; background: var(--card); }
+  .guest.open .head { margin-top: .75rem; }
+  .share { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: .75rem; }
+  .share input { flex: 1; min-width: 10rem; }
   .add { display: flex; gap: .5rem; margin-top: 1rem; }
   .add input { flex: 1; }
 
@@ -86,7 +96,7 @@
     <div class="lists" id="lists"></div>
 
     <h2>Guests</h2>
-    <p class="muted">Tap a tag to set or clear it for that guest. "Paid" is whatever the guest ticked, so check it against your Zelle and fix it here if it's wrong. Changes you make here don't send a Discord message.</p>
+    <p class="muted">Tap a name to change their answers, rename or remove them. "Paid" is whatever the guest ticked, so check it against Zelle and fix it here if it's wrong. Changes made here don't send a Discord message.</p>
     <div id="guests"></div>
     <form class="add" id="add">
       <input type="text" id="add-name" maxlength="40" placeholder="New guest's name" aria-label="New guest's name">
@@ -95,6 +105,14 @@
 
     <h2>Activity</h2>
     <ul class="log" id="log"></ul>
+
+    <h2>Hosts</h2>
+    <p class="muted">Your name is shown next to changes you make in the activity list.</p>
+    <div class="share">
+      <input type="text" id="host-name" maxlength="40" placeholder="Your name" aria-label="Your name">
+      <button class="btn" id="share" type="button">Copy management link</button>
+    </div>
+    <p class="muted" style="margin-top:.5rem">Send the copied link to your co-host. It opens this page on their phone with full access, so only send it to someone who should be able to edit everything.</p>
 
     <h2>Discord</h2>
     <p class="muted" id="discord-note"></p>
@@ -126,7 +144,9 @@
     { key: 'out', label: "Can't make it", cls: 'cant' }
   ];
   var EMPTY = { game: false, ticket: false, dinner: false, bar: false, out: false };
-  var data = null, renaming = null, removing = null, busy = 0;
+  var data = null, editing = null, renaming = null, removing = null, busy = 0;
+  var hostName = '';
+  try { hostName = localStorage.getItem('bday-admin-name') || ''; } catch (e) {}
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function say(text, bad) { $('msg').textContent = text || ''; $('msg').className = 'msg' + (bad ? ' bad' : ''); }
@@ -137,7 +157,7 @@
     return fetch('/api/birthday/admin', {
       method: body ? 'POST' : 'GET',
       cache: 'no-store',
-      headers: body ? { 'x-admin-key': key, 'Content-Type': 'application/json' } : { 'x-admin-key': key },
+      headers: body ? { 'x-admin-key': key, 'x-admin-name': encodeURIComponent(hostName), 'Content-Type': 'application/json' } : { 'x-admin-key': key },
       body: body ? JSON.stringify(body) : undefined
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
@@ -187,23 +207,29 @@
     }).join('');
 
     $('guests').innerHTML = gs.map(function (p) {
-      var a = p.answer || EMPTY;
-      var html = '<div class="guest' + (p.answer ? '' : ' waiting') + '" data-id="' + esc(p.id) + '"><div class="head">' +
-        '<span class="name">' + esc(p.name) + (p.answer ? '' : ' <span class="muted">(no answer)</span>') + '</span>' +
+      var a = p.answer || EMPTY, open = editing === p.id, chips;
+      if (!p.answer) chips = '<span class="chip none">no answer</span>';
+      else if (a.out) chips = '<span class="chip cant">can\'t make it</span>';
+      else chips = (a.game ? '<span class="chip' + (a.ticket ? ' got">game room, paid' : '">game room, not paid') + '</span>' : '') +
+        (a.dinner ? '<span class="chip">Preslee\'s</span>' : '') + (a.bar ? '<span class="chip">bar</span>' : '');
+      var html = '<div class="guest' + (p.answer ? '' : ' waiting') + (open ? ' open' : '') + '" data-id="' + esc(p.id) + '">' +
+        '<button type="button" class="row" data-do="toggle" aria-expanded="' + open + '"><span class="name">' + esc(p.name) + '</span>' +
+        '<span class="chips">' + chips + '</span><span class="edit">' + (open ? 'Close' : 'Edit') + '</span></button>';
+      if (!open) return html + '</div>';
+      html += '<div class="ticks">' + TAGS.filter(function (t) { return t.key !== 'ticket' || a.game; }).map(function (t) {
+        return '<button type="button" data-tag="' + t.key + '" aria-pressed="' + !!a[t.key] + '"' + (t.cls ? ' class="' + t.cls + '"' : '') + '>' + t.label + '</button>';
+      }).join('') + '</div><div class="head">' +
         '<button class="btn quiet" type="button" data-do="rename">Rename</button>' +
         (removing === p.id
           ? '<button class="btn red" type="button" data-do="remove-yes">Remove ' + esc(p.name) + '?</button><button class="btn quiet" type="button" data-do="remove-no">Keep</button>'
           : '<button class="btn quiet" type="button" data-do="remove">Remove</button>') + '</div>';
       if (renaming === p.id) html += '<form class="rename"><input type="text" maxlength="40" value="' + esc(p.name) + '" aria-label="New name for ' + esc(p.name) + '"><button class="btn red" type="submit">Save name</button></form>';
-      html += '<div class="ticks">' + TAGS.filter(function (t) { return t.key !== 'ticket' || a.game; }).map(function (t) {
-        return '<button type="button" data-tag="' + t.key + '" aria-pressed="' + !!a[t.key] + '"' + (t.cls ? ' class="' + t.cls + '"' : '') + '>' + t.label + '</button>';
-      }).join('') + '</div></div>';
-      return html;
+      return html + '</div>';
     }).join('');
 
     $('log').innerHTML = data.log.length ? data.log.map(function (e) {
       return '<li><time>' + esc(when(e.t)) + '</time><span><b>' + esc(e.name) + '</b>: ' + esc(e.text) +
-        (e.by === 'host' ? ' <span class="host">(set by you)</span>' : '') + '</span></li>';
+        (e.by === 'host' ? ' <span class="host">(set by ' + esc(e.who || 'a host') + ')</span>' : '') + '</span></li>';
     }).join('') : '<li><span></span><span class="muted">Nothing yet. Answers will show up here.</span></li>';
   }
 
@@ -230,7 +256,8 @@
       act(Object.assign({ action: 'answer', id: id }, next));
     } else if (todo) {
       var what = todo.dataset.do;
-      if (what === 'rename') { renaming = renaming === id ? null : id; removing = null; render(); var i = document.querySelector('.rename input'); if (i) i.select(); }
+      if (what === 'toggle') { editing = editing === id ? null : id; renaming = removing = null; render(); var again = document.querySelector('.guest[data-id="' + id + '"] .row'); if (again) again.focus(); }
+      else if (what === 'rename') { renaming = renaming === id ? null : id; removing = null; render(); var i = document.querySelector('.rename input'); if (i) i.select(); }
       else if (what === 'remove') { removing = id; renaming = null; render(); }
       else if (what === 'remove-no') { removing = null; render(); }
       else if (what === 'remove-yes') { removing = null; act({ action: 'remove', id: id }, 'Removed ' + p.name + '.'); }
@@ -245,13 +272,24 @@
   });
 
   $('test').addEventListener('click', function () { act({ action: 'test' }, 'Test message sent. Check Discord.'); });
+  $('host-name').value = hostName;
+  $('host-name').addEventListener('input', function () {
+    hostName = this.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+    try { localStorage.setItem('bday-admin-name', hostName); } catch (e) {}
+  });
+  $('share').addEventListener('click', function () {
+    var b = this, link = location.origin + '/birthday/admin#' + encodeURIComponent(key);
+    navigator.clipboard.writeText(link).then(
+      function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy management link'; }, 1500); },
+      function () { say('Copying is blocked in this browser.', true); });
+  });
   $('forget').addEventListener('click', function () { store.set(''); key = ''; data = null; lock(''); });
 
   if (key) call().then(function () {}, function () {});
   else lock('');
   // Keep the view fresh, but not while typing a name or mid-save.
   setInterval(function () {
-    if (!key || document.hidden || busy || renaming || removing || $('app').hidden || document.activeElement === $('add-name')) return;
+    if (!key || document.hidden || busy || renaming || removing || $('app').hidden || document.activeElement === $('add-name') || document.activeElement === $('host-name')) return;
     call().then(function () {}, function () {});
   }, 20000);
 })();

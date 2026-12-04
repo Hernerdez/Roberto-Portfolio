@@ -41,8 +41,9 @@ Open the management page once with the key after a `#`: `https://www.hernerdez.c
 
 - **Counts** of answers, game room, paid, each stop.
 - **Lists to copy**: game room but not paid yet, paid, hasn't answered, and who is in for each stop, each with a Copy button for pasting into a text.
-- **Guests**: set or clear any answer for any guest, rename, remove (also deletes their answers) and add guests. Changes show on the guest page within 30 seconds.
-- **Activity**: the last 200 changes, newest first, marked when you made them. Several taps by one person within two minutes show as one line.
+- **Guests**: one line per guest showing what they picked. Tap a name to set or clear any answer, rename or remove them (removing also deletes their answers); add guests at the bottom. Changes show on the guest page within 30 seconds.
+- **Hosts**: type your name so your changes are labelled in the activity list, and use "Copy management link" to give a co-host the same access (the link contains the key).
+- **Activity**: the last 200 changes, newest first, marked with the host's name when a host made them. Several taps by one person within two minutes show as one line.
 - **Discord**: you get one message when a guest finishes answering (8 seconds after their last tap, or when they leave the page), with their answer and the running totals. The same answer is never sent twice, and changes you make on the management page send nothing.
 
 ## What's on the page
@@ -56,7 +57,7 @@ Open the management page once with the key after a `#`: `https://www.hernerdez.c
   - After dinner: Grand Prize Bar, 1010 Banks St, Houston, TX 77006
   - Each stop has an "Open in Maps" link and a link to the venue.
 - **Game room tickets**: Roberto books the 5:00 pm session for the whole group. Guests Zelle him $43.29 by Friday, December 18 and tick "I paid Roberto". His Zelle number is printed there with a copy button.
-- **Who's coming**: Breanna as the birthday girl, then every guest. Tap a name to tick Game room, Preslee's, Grand Prize Bar or Can't make it. Ticking Game room opens "I paid Roberto" underneath it; until that is ticked, the amount and deadline sit right there. "Paid" is self-reported, so check it against Zelle and correct it on the management page. Each tap saves right away and shows up for everyone within 30 seconds.
+- **Who's coming**: a card per stop (Game room, Preslee's, Grand Prize Bar) with the count and the names going, then Breanna as the birthday girl and every guest. Tap a name to tick Game room, Preslee's, Grand Prize Bar or Can't make it. Ticking Game room opens "I paid Roberto" underneath it; until that is ticked, the amount and deadline sit right there. "Paid" is self-reported, so check it against Zelle and correct it on the management page. Each tap saves right away and shows up for everyone within 30 seconds.
 
 ## How the guest list works
 
