@@ -86,7 +86,7 @@
     <div class="lists" id="lists"></div>
 
     <h2>Guests</h2>
-    <p class="muted">Tap a tag to set or clear it for that guest. Changes you make here don't send a Discord message.</p>
+    <p class="muted">Tap a tag to set or clear it for that guest. "Paid" is whatever the guest ticked, so check it against your Zelle and fix it here if it's wrong. Changes you make here don't send a Discord message.</p>
     <div id="guests"></div>
     <form class="add" id="add">
       <input type="text" id="add-name" maxlength="40" placeholder="New guest's name" aria-label="New guest's name">
@@ -120,7 +120,7 @@
 
   var TAGS = [
     { key: 'game', label: 'Game room' },
-    { key: 'ticket', label: 'Ticket bought', cls: 'got' },
+    { key: 'ticket', label: 'Paid', cls: 'got' },
     { key: 'dinner', label: "Preslee's" },
     { key: 'bar', label: 'Bar' },
     { key: 'out', label: "Can't make it", cls: 'cant' }
@@ -172,13 +172,13 @@
 
     $('counts').innerHTML = [
       [gs.length - waiting.length + ' of ' + gs.length, 'answered'],
-      [has('game').length, 'game room'], [has('ticket').length, 'tickets bought'],
+      [has('game').length, 'game room'], [has('ticket').length, 'paid'],
       [has('dinner').length, "Preslee's"], [has('bar').length, 'bar'], [has('out').length, "can't make it"]
     ].map(function (c) { return '<div><b>' + c[0] + '</b><span>' + c[1] + '</span></div>'; }).join('');
 
     var lists = [
-      ['Needs a ticket', noTicket], ["Hasn't answered", waiting], ['Game room', has('game')],
-      ['Ticket bought', has('ticket')], ["Preslee's", has('dinner')], ['Grand Prize Bar', has('bar')], ["Can't make it", has('out')]
+      ['Game room, not paid yet', noTicket], ["Hasn't answered", waiting], ['Game room', has('game')],
+      ['Paid', has('ticket')], ["Preslee's", has('dinner')], ['Grand Prize Bar', has('bar')], ["Can't make it", has('out')]
     ];
     $('lists').innerHTML = lists.map(function (l) {
       var names = l[1].map(function (p) { return p.name; }).join(', ');

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Breanna's birthday</title>
-<meta name="description" content="Saturday, December 26. The plan, the guest list and how to get your game room ticket.">
+<meta name="description" content="Saturday, December 26. The plan, the guest list and how to get in on the game room.">
 <script>
   // Set before paint so the page doesn't flash cream when dark mode was chosen.
   try { if (localStorage.getItem('bday-lights') === 'off') document.documentElement.dataset.lights = 'off'; } catch (e) {}
@@ -98,6 +98,7 @@
   .peek { position: absolute; right: 1.25rem; top: -3.3rem; width: 5.5rem; height: auto; }
   .steps { margin: 0; padding-left: 1.375rem; }
   .steps li { padding-left: .25rem; margin-top: .625rem; }
+  .steps strong { white-space: nowrap; }
   .steps li::marker { font-family: Fredoka, sans-serif; font-weight: 700; color: var(--red-text); }
   .buy { display: block; margin-top: 1.125rem; padding: .875rem 1rem; text-align: center; text-decoration: none; background: var(--red); color: #0a0a0c; border-radius: .875rem; font: 600 1.125rem Fredoka, sans-serif; }
   .buy:active { transform: translateY(1px); }
@@ -164,8 +165,10 @@
   .sub .need { font-weight: 800; }
   .sub .buy { margin-top: 0; }
   .pick { margin-top: 1rem; font-weight: 800; }
-  .stub { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: .25rem 1.5rem; margin: .5rem 0 0; padding: .75rem 1rem; border: 2px dashed var(--line); border-radius: .875rem; }
+  .stub { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: .5rem 0 0; padding: .75rem 1rem; border: 2px dashed var(--line); border-radius: .875rem; }
   .sub .stub { margin: 0; }
+  .copy { justify-self: start; margin-top: .625rem; padding: .5rem 1rem; min-height: 2.75rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 800 .9375rem Nunito, sans-serif; cursor: pointer; }
+  .sub .copy { margin-top: 0; }
   .stub dt { color: var(--muted); font-size: .8125rem; font-weight: 700; }
   .stub dd { margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 1.125rem; white-space: nowrap; }
   .status { min-height: 1.5rem; margin: .625rem 0 0; font-size: .9375rem; color: var(--muted); }
@@ -278,16 +281,15 @@
 
   <section class="ticket" aria-labelledby="ticket-h">
     <svg class="peek glows" viewBox="0 0 90 56" aria-hidden="true"><use href="#peek"/></svg>
-    <h2 id="ticket-h">Get your game room ticket</h2>
+    <h2 id="ticket-h">Game room tickets</h2>
+    <p>Roberto is booking the 5:00 pm session for the whole group, so you don't book anything yourself.</p>
     <ol class="steps">
-      <li>Bookings need at least 3 players. Coming solo or as a pair? Text Roberto and he'll put you on a team.</li>
-      <li>On Bam Kazam's Houston page, choose <strong>Saturday, December 26</strong> and the <strong>5:00 pm</strong> session, the same one as the rest of us.</li>
-      <li>Come back here, tap your name and tick <strong>I got my ticket</strong>.</li>
+      <li>Zelle <strong>$43.29</strong> to Roberto at <strong>281-738-6812</strong> by <strong>Friday, December 18</strong>.</li>
+      <li>Come back here, tap your name and tick <strong>I paid Roberto</strong>.</li>
+      <li>Roberto books a spot for everyone who has paid by the 18th.</li>
     </ol>
-    <p class="pick">On the booking page, pick exactly this:</p>
-    <dl class="stub"><div><dt>Location</dt><dd>Houston</dd></div><div><dt>Date</dt><dd>Sat, Dec 26</dd></div><div><dt>Time</dt><dd>5:00 pm</dd></div></dl>
-    <a class="buy" href="https://bamkazam.com/houston/#tickets" target="_blank" rel="noopener">Book the 5:00 pm session</a>
-    <p class="small">Bam Kazam texts you a waiver link after you book. Sign it before you arrive.</p>
+    <dl class="stub"><div><dt>Amount</dt><dd>$43.29</dd></div><div><dt>Pay by</dt><dd>Fri, Dec 18</dd></div><div><dt>Zelle to</dt><dd>281-738-6812</dd></div></dl>
+    <button class="copy" type="button" data-copy="2817386812">Copy Zelle number</button>
   </section>
 
   <section aria-labelledby="guests-h">
@@ -333,15 +335,15 @@
   // Guest list
   var CHOICES = {
     game: { label: 'Game room', hint: 'Bam Kazam, 5:00 to 7:00 pm' },
-    ticket: { label: 'I got my ticket', hint: '' },
+    ticket: { label: 'I paid Roberto', hint: '' },
     dinner: { label: "Preslee's", hint: 'Dinner, 7:30 pm' },
     bar: { label: 'Grand Prize Bar', hint: 'After dinner' },
     out: { label: "Can't make it", hint: '' }
   };
-  var BOOK = '<p class="need">No ticket yet? Book exactly this:</p>' +
-    '<dl class="stub"><div><dt>Location</dt><dd>Houston</dd></div><div><dt>Date</dt><dd>Sat, Dec 26</dd></div><div><dt>Time</dt><dd>5:00 pm</dd></div></dl>' +
-    '<a class="buy" href="https://bamkazam.com/houston/#tickets" target="_blank" rel="noopener">Book the 5:00 pm session</a>' +
-    '<p class="small" style="margin:0">Then come back and tick the box above.</p>';
+  var BOOK = '<p class="need">Not paid yet? Zelle Roberto for your ticket:</p>' +
+    '<dl class="stub"><div><dt>Amount</dt><dd>$43.29</dd></div><div><dt>Pay by</dt><dd>Fri, Dec 18</dd></div><div><dt>Zelle to</dt><dd>281-738-6812</dd></div></dl>' +
+    '<button class="copy" type="button" data-copy="2817386812">Copy Zelle number</button>' +
+    '<p class="small" style="margin:0">Once it\'s sent, tick the box above.</p>';
   function choice(key, cur) {
     var c = CHOICES[key];
     return '<button type="button" class="choice' + (key === 'out' ? ' cant' : '') + '" data-choice="' + key + '" aria-pressed="' + !!cur[key] + '">' +
@@ -388,7 +390,7 @@
       if (!p.answer) { waiting++; return; }
       for (var k in n) if (p.answer[k]) n[k]++;
     });
-    totalsEl.innerHTML = '<b>' + n.game + '</b> for the game room (<b>' + n.ticket + '</b> with tickets), <b>' +
+    totalsEl.innerHTML = '<b>' + n.game + '</b> for the game room (<b>' + n.ticket + '</b> paid), <b>' +
       n.dinner + "</b> for Preslee's, <b>" + n.bar + '</b> for the bar. ' +
       (waiting ? waiting + ' still to answer.' : 'Everyone has answered.');
 
@@ -398,7 +400,7 @@
       var a = p.answer, open = p.id === openId, mine = p.id === me, marks;
       if (!a) marks = open ? '' : '<span class="tap">Tap to answer</span>';
       else if (a.out) marks = '<span class="mark cant">can\'t make it</span>';
-      else marks = (a.game ? '<span class="mark' + (a.ticket ? ' got">game room, ticket bought' : '">game room, no ticket yet') + '</span>' : '') +
+      else marks = (a.game ? '<span class="mark' + (a.ticket ? ' got">game room, paid' : '">game room, not paid yet') + '</span>' : '') +
         (a.dinner ? '<span class="mark">Preslee\'s</span>' : '') + (a.bar ? '<span class="mark">bar</span>' : '');
       var row = '<li class="guest' + (a || open ? '' : ' waiting') + (open ? ' open' + (fresh ? ' fresh' : '') : '') + '">' +
         (open ? '<svg class="trace" aria-hidden="true"><rect width="100%" height="100%" rx="20" pathLength="1"/></svg>' : '') +
@@ -486,6 +488,16 @@
         if (openId) btn.closest('.guest').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
     }
+  });
+
+  // Copy the Zelle number
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]');
+    if (!b || !navigator.clipboard) return;
+    navigator.clipboard.writeText(b.dataset.copy).then(function () {
+      b.textContent = 'Copied';
+      setTimeout(function () { b.textContent = 'Copy Zelle number'; }, 1500);
+    }, function () {});
   });
 
   load();

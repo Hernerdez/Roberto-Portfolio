@@ -1,6 +1,6 @@
 # Birthday page (`/birthday`)
 
-A page for Breanna's birthday on Saturday, December 26, 2026. Guests open it to see the plan, tap their name on a shared guest list to say what they're in for, and follow a guide to buy their game room ticket.
+A page for Breanna's birthday on Saturday, December 26, 2026. Guests open it to see the plan, tap their name on a shared guest list to say what they're in for, and see how to pay Roberto for their game room ticket.
 
 Live URL once deployed: https://www.hernerdez.com/birthday
 
@@ -39,8 +39,8 @@ Open the management page once with the key after a `#`: `https://www.hernerdez.c
 
 ## The management page (`/birthday/admin`)
 
-- **Counts** of answers, game room, tickets, each stop.
-- **Lists to copy**: needs a ticket, hasn't answered, and who is in for each stop, each with a Copy button for pasting into a text.
+- **Counts** of answers, game room, paid, each stop.
+- **Lists to copy**: game room but not paid yet, paid, hasn't answered, and who is in for each stop, each with a Copy button for pasting into a text.
 - **Guests**: set or clear any answer for any guest, rename, remove (also deletes their answers) and add guests. Changes show on the guest page within 30 seconds.
 - **Activity**: the last 200 changes, newest first, marked when you made them. Several taps by one person within two minutes show as one line.
 - **Discord**: you get one message when a guest finishes answering (8 seconds after their last tap, or when they leave the page), with their answer and the running totals. The same answer is never sent twice, and changes you make on the management page send nothing.
@@ -55,8 +55,8 @@ Open the management page once with the key after a `#`: `https://www.hernerdez.c
   - about 20 min drive
   - After dinner: Grand Prize Bar, 1010 Banks St, Houston, TX 77006
   - Each stop has an "Open in Maps" link and a link to the venue.
-- **Get your game room ticket**: three steps, the exact booking to pick (Houston, Sat Dec 26, 5:00 pm) and a button to https://bamkazam.com/houston/#tickets.
-- **Who's coming**: Breanna as the birthday girl, then every guest. Tap a name to tick Game room, Preslee's, Grand Prize Bar or Can't make it. Ticking Game room opens "I got my ticket" underneath it; until that is ticked, the booking details and button sit right there. Each tap saves right away and shows up for everyone within 30 seconds.
+- **Game room tickets**: Roberto books the 5:00 pm session for the whole group. Guests Zelle him $43.29 by Friday, December 18 and tick "I paid Roberto". His Zelle number is printed there with a copy button.
+- **Who's coming**: Breanna as the birthday girl, then every guest. Tap a name to tick Game room, Preslee's, Grand Prize Bar or Can't make it. Ticking Game room opens "I paid Roberto" underneath it; until that is ticked, the amount and deadline sit right there. "Paid" is self-reported, so check it against Zelle and correct it on the management page. Each tap saves right away and shows up for everyone within 30 seconds.
 
 ## How the guest list works
 
@@ -72,15 +72,15 @@ Open the management page once with the key after a `#`: `https://www.hernerdez.c
 | Guest names | On the management page. (`DEFAULT_GUESTS` in `lib/birthday.ts` is only the starting list; once you add, rename or remove anyone there, the saved list is used.) |
 | Her name, date | the `<h1>` and `.when` line in `public/birthday.html`, plus step 2 of the ticket guide |
 | Times, venues, addresses, drive times | the `<ol class="plan">` block |
-| Ticket steps, booking link | the `<section class="ticket">` block, and `BOOK` in the script at the bottom (the copy shown under a guest's Game room tick) |
+| Ticket amount, deadline, steps | the `<section class="ticket">` block, and `BOOK` in the script at the bottom (the copy shown under a guest's Game room tick) |
 | Colors | the two `:root` blocks at the top of `<style>` (the first is the cream page, the second is dark mode) |
 | Mascots | the `<symbol>` SVGs near the top of `<body>` |
 
 ## Notes
 
-- The page has `<meta name="robots" content="noindex">` and is not linked from the site navigation. It is still public to anyone with the link, so keep phone numbers and payment handles off it.
+- The page has `<meta name="robots" content="noindex">` and is not linked from the site navigation. It is still public to anyone with the link, and it shows Roberto's Zelle phone number, so only send the link to guests.
 - Fonts (Fredoka, Nunito) load from Google Fonts. Nothing else is external.
-- Bam Kazam needs at least 3 players per booking. The page tells solo guests and pairs to text Roberto to join a team.
+- $43.29 is Bam Kazam's listed Saturday price ($39.99) plus 8.25% sales tax. Confirm the real per-person total when booking.
 - Drive times are estimates for light traffic, written in by hand.
 
 ## After the party

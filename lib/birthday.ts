@@ -6,6 +6,7 @@ export interface Guest {
   name: string
 }
 
+/** "ticket" means the guest says they paid the host for their game room ticket. */
 export const FIELDS = ["game", "ticket", "dinner", "bar", "out"] as const
 export type Field = (typeof FIELDS)[number]
 export type Answer = Record<Field, boolean>
@@ -174,7 +175,7 @@ export function describe(a: Answer | null): string {
   if (!a || isEmpty(a)) return "cleared their answers"
   if (a.out) return "can't make it"
   const parts: string[] = []
-  if (a.game) parts.push(a.ticket ? "game room (ticket bought)" : "game room (no ticket yet)")
+  if (a.game) parts.push(a.ticket ? "game room (paid)" : "game room (not paid yet)")
   if (a.dinner) parts.push("Preslee's")
   if (a.bar) parts.push("Grand Prize Bar")
   return parts.join(", ")
@@ -239,7 +240,7 @@ export async function discord(content: string): Promise<boolean> {
 export function totalsLine(all: { answer: Answer | null }[]): string {
   const n = (f: Field) => all.filter((p) => p.answer?.[f]).length
   const waiting = all.filter((p) => !p.answer).length
-  return `Game room ${n("game")} (${n("ticket")} with tickets), Preslee's ${n("dinner")}, bar ${n("bar")}, can't make it ${n("out")}, not answered ${waiting}`
+  return `Game room ${n("game")} (${n("ticket")} paid), Preslee's ${n("dinner")}, bar ${n("bar")}, can't make it ${n("out")}, not answered ${waiting}`
 }
 
 /** Sends one Discord message with the guest's current answer, unless that exact
