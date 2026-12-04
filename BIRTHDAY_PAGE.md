@@ -58,7 +58,7 @@ Open the management page once with the key after a `#`: `https://www.hernerdez.c
   - After dinner: Grand Prize Bar, 1010 Banks St, Houston, TX 77006
   - Each stop has an "Open in Maps" link and a link to the venue.
 - **Game room tickets**: Roberto books the 5:00 pm session for the whole group. Guests Zelle him $43.29 by Friday, December 18 and tick "I paid Roberto". His Zelle number is printed there with a copy button.
-- **Who's coming**: a card per stop (Game room, Preslee's, Grand Prize Bar) with the count and the names going, then Breanna as the birthday girl and every guest. Tap a name to tick Game room, Preslee's, Grand Prize Bar or Can't make it. Ticking Game room opens "I paid Roberto" underneath it; until that is ticked, the amount and deadline sit right there. "Paid" is self-reported, so check it against Zelle and correct it on the management page. Each tap saves right away and shows up for everyone within 30 seconds.
+- **Who's coming**: a card per stop (Game room, Preslee's, Grand Prize Bar) with the count and the names going, then Breanna at the top of the list with her mascot, and every guest. Tap a name to tick Game room, Preslee's, Grand Prize Bar or Can't make it. Ticking Game room opens "I paid Roberto" underneath it; until that is ticked, the amount and deadline sit right there. "Paid" is self-reported, so check it against Zelle and correct it on the management page. Each tap saves right away and shows up for everyone within 30 seconds.
 
 ## How the guest list works
 

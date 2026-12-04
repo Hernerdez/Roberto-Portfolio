@@ -222,14 +222,30 @@ export async function getLog(): Promise<LogEntry[]> {
 
 export const discordConfigured = Boolean(process.env.DISCORD_WEBHOOK_URL)
 
-export async function discord(content: string): Promise<boolean> {
+const ADMIN_URL = "https://www.hernerdez.com/birthday/admin"
+const GREEN = 0x74ff86
+const RED = 0xef4444
+const GREY = 0x8a8f8a
+
+interface Embed {
+  title: string
+  url?: string
+  color: number
+  description?: string
+  fields?: { name: string; value: string; inline?: boolean }[]
+  footer?: { text: string }
+  timestamp?: string
+}
+
+/** `content` is the plain line phones show in the push notification; the embed is the card. */
+export async function discord(content: string, embed?: Embed): Promise<boolean> {
   const url = process.env.DISCORD_WEBHOOK_URL
   if (!url) return false
   try {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
+      body: JSON.stringify({ content, embeds: embed ? [embed] : [], allowed_mentions: { parse: [] } }),
       signal: AbortSignal.timeout(4000),
     })
     return res.ok
@@ -239,13 +255,68 @@ export async function discord(content: string): Promise<boolean> {
   }
 }
 
-export function totalsLine(all: { answer: Answer | null }[]): string {
+type Row = Guest & { answer: Answer | null }
+
+/** The "where things stand" fields shared by every card. */
+function standing(all: Row[]): NonNullable<Embed["fields"]> {
   const n = (f: Field) => all.filter((p) => p.answer?.[f]).length
-  const waiting = all.filter((p) => !p.answer).length
-  return `Game room ${n("game")} (${n("ticket")} paid), Preslee's ${n("dinner")}, bar ${n("bar")}, can't make it ${n("out")}, not answered ${waiting}`
+  const owing = all.filter((p) => p.answer?.game && !p.answer.ticket).map((p) => p.name)
+  const fields = [
+    {
+      name: "So far",
+      value: [
+        `🎮 Game room: **${n("game")}** (${n("ticket")} paid)`,
+        `🍔 Preslee's: **${n("dinner")}**`,
+        `🍸 Grand Prize Bar: **${n("bar")}**`,
+        `🚫 Can't make it: **${n("out")}**`,
+        `⏳ Not answered: **${all.filter((p) => !p.answer).length}** of ${all.length}`,
+      ].join("\n"),
+    },
+  ]
+  if (owing.length) fields.push({ name: `Game room, not paid yet (${owing.length})`, value: owing.join(", ").slice(0, 1000) })
+  return fields
 }
 
-/** Sends one Discord message with the guest's current answer, unless that exact
+const FOOTER = { text: "Breanna's birthday, Sat Dec 26" }
+
+function guestCard(guest: Row, all: Row[], changed: boolean): Embed {
+  const a = guest.answer
+  const yes = "✅ Going"
+  const no = "➖ Not going"
+  let title = changed ? `${guest.name} changed their answer` : `${guest.name} answered`
+  let color = GREEN
+  if (!a) {
+    title = `${guest.name} cleared their answers`
+    color = GREY
+  } else if (a.out) {
+    title = `${guest.name} can't make it`
+    color = RED
+  }
+  const picks: NonNullable<Embed["fields"]> =
+    a && !a.out
+      ? [
+          { name: "🎮 Game room", value: a.game ? `${yes}\n${a.ticket ? "💸 Paid" : "⏳ Not paid yet"}` : no, inline: true },
+          { name: "🍔 Preslee's", value: a.dinner ? yes : no, inline: true },
+          { name: "🍸 Grand Prize Bar", value: a.bar ? yes : no, inline: true },
+        ]
+      : []
+  return { title, url: ADMIN_URL, color, fields: [...picks, ...standing(all)], footer: FOOTER, timestamp: new Date().toISOString() }
+}
+
+export async function discordTest(): Promise<boolean> {
+  const all = await snapshot()
+  return discord("Test from the birthday page", {
+    title: "Notifications are working",
+    url: ADMIN_URL,
+    color: GREEN,
+    description: "You'll get a card like this each time a guest answers or changes their answer.",
+    fields: standing(all),
+    footer: FOOTER,
+    timestamp: new Date().toISOString(),
+  })
+}
+
+/** Sends one Discord card with the guest's current answer, unless that exact
  *  answer was already sent. The page calls this once a guest stops tapping. */
 export async function notifyGuest(id: string): Promise<void> {
   if (!discordConfigured) return
@@ -255,7 +326,7 @@ export async function notifyGuest(id: string): Promise<void> {
   const now = JSON.stringify(guest.answer)
   const before = persistent ? await redis<string | null>(["HGET", K.notified, id]) : mem.notified.get(id)
   if ((before ?? "null") === now) return
-  const sent = await discord(`**${guest.name}**: ${describe(guest.answer)}\n${totalsLine(all)}`)
+  const sent = await discord(`${guest.name}: ${describe(guest.answer)}`, guestCard(guest, all, before != null))
   if (!sent) return
   if (persistent) await redis(["HSET", K.notified, id, now])
   else mem.notified.set(id, now)

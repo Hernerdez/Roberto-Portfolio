@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto"
 import { NextResponse } from "next/server"
 import {
   cleanName,
-  discord,
+  discordTest,
   discordConfigured,
   forgetGuest,
   getGuests,
@@ -13,7 +13,6 @@ import {
   saveAnswer,
   saveGuests,
   snapshot,
-  totalsLine,
 } from "@/lib/birthday"
 
 export const dynamic = "force-dynamic"
@@ -121,7 +120,7 @@ export async function POST(req: Request) {
       }
       case "test": {
         if (!discordConfigured) return json({ error: "DISCORD_WEBHOOK_URL is not set" }, 400)
-        const sent = await discord(`Test from the birthday page.\n${totalsLine(await snapshot())}`)
+        const sent = await discordTest()
         if (!sent) return json({ error: "Discord did not accept the message. Check the webhook link." }, 502)
         break
       }
