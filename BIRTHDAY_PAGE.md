@@ -33,16 +33,17 @@ Until this is done the deployed list will not keep answers reliably. Locally, wi
 Add two environment variables in Vercel (Project → Settings → Environment Variables), then redeploy:
 
 - `BIRTHDAY_ADMIN_KEY`: a long random string only you know, e.g. the output of `openssl rand -hex 24`. Without it the management page stays locked for everyone.
+- `BIRTHDAY_ADMIN_KEY_GLADYS` (optional): a second key for a co-host. Any variable named `BIRTHDAY_ADMIN_KEY_<NAME>` signs that person in under that name; delete it and redeploy to remove their access. Their link is `https://www.hernerdez.com/birthday/admin#THEIR_KEY`.
 - `DISCORD_WEBHOOK_URL`: in Discord, open the channel → Edit Channel → Integrations → Webhooks → New Webhook → Copy Webhook URL. Without it nothing is sent.
 
-Open the management page once with the key after a `#`: `https://www.hernerdez.com/birthday/admin#YOUR_KEY`. The key is saved on that device and removed from the address bar, so afterwards `/birthday/admin` just opens. Anyone who has the key can edit everything, so don't share that link. Use "Send a test message" at the bottom to check Discord.
+Open the management page once with the key after a `#`: `https://www.hernerdez.com/birthday/admin#YOUR_KEY`. The key is saved on that device and removed from the address bar, so afterwards `/birthday/admin` just opens. Anyone who has a key can edit everything, so each host keeps their own link to themselves. Use "Send a test message" at the bottom to check Discord.
 
 ## The management page (`/birthday/admin`)
 
 - **Counts** of answers, game room, paid, each stop.
 - **Lists to copy**: game room but not paid yet, paid, hasn't answered, and who is in for each stop, each with a Copy button for pasting into a text.
 - **Guests**: one line per guest showing what they picked. Tap a name to set or clear any answer, rename or remove them (removing also deletes their answers); add guests at the bottom. Changes show on the guest page within 30 seconds.
-- **Hosts**: type your name so your changes are labelled in the activity list, and use "Copy management link" to give a co-host the same access (the link contains the key).
+- **Hosts**: each host has their own key, so the page shows "Signed in as ..." and the activity list says who made each change. "Copy my link" is for opening the page on another device of your own.
 - **Activity**: the last 200 changes, newest first, marked with the host's name when a host made them. Several taps by one person within two minutes show as one line.
 - **Discord**: you get one message when a guest finishes answering (8 seconds after their last tap, or when they leave the page), with their answer and the running totals. The same answer is never sent twice, and changes you make on the management page send nothing.
 

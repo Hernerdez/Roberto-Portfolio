@@ -78,7 +78,7 @@
 <main>
   <div class="top">
     <h1>Breanna's birthday: manage</h1>
-    <a href="/birthday">Open the guest page</a>
+    <span><span class="muted" id="you"></span> <a href="/birthday">Open the guest page</a></span>
   </div>
   <p class="msg" id="msg" role="status"></p>
 
@@ -107,12 +107,9 @@
     <ul class="log" id="log"></ul>
 
     <h2>Hosts</h2>
-    <p class="muted">Your name is shown next to changes you make in the activity list.</p>
-    <div class="share">
-      <input type="text" id="host-name" maxlength="40" placeholder="Your name" aria-label="Your name">
-      <button class="btn" id="share" type="button">Copy management link</button>
-    </div>
-    <p class="muted" style="margin-top:.5rem">Send the copied link to your co-host. It opens this page on their phone with full access, so only send it to someone who should be able to edit everything.</p>
+    <p class="muted">Each host opens this page with their own key, so the activity list shows who changed what. Your co-host's link is this page's address followed by <code>#</code> and their key.</p>
+    <p style="margin-top:.75rem"><button class="btn" id="share" type="button">Copy my link</button></p>
+    <p class="muted" style="margin-top:.5rem">Your own link, for opening this page on another device of yours. Don't send it to anyone else: it signs them in as you.</p>
 
     <h2>Discord</h2>
     <p class="muted" id="discord-note"></p>
@@ -145,8 +142,7 @@
   ];
   var EMPTY = { game: false, ticket: false, dinner: false, bar: false, out: false };
   var data = null, editing = null, renaming = null, removing = null, busy = 0;
-  var hostName = '';
-  try { hostName = localStorage.getItem('bday-admin-name') || ''; } catch (e) {}
+
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function say(text, bad) { $('msg').textContent = text || ''; $('msg').className = 'msg' + (bad ? ' bad' : ''); }
@@ -157,7 +153,7 @@
     return fetch('/api/birthday/admin', {
       method: body ? 'POST' : 'GET',
       cache: 'no-store',
-      headers: body ? { 'x-admin-key': key, 'x-admin-name': encodeURIComponent(hostName), 'Content-Type': 'application/json' } : { 'x-admin-key': key },
+      headers: body ? { 'x-admin-key': key, 'Content-Type': 'application/json' } : { 'x-admin-key': key },
       body: body ? JSON.stringify(body) : undefined
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
@@ -182,6 +178,7 @@
     var waiting = gs.filter(function (p) { return !p.answer; });
     var noTicket = gs.filter(function (p) { return p.answer && p.answer.game && !p.answer.ticket; });
 
+    $('you').textContent = data.you ? 'Signed in as ' + data.you + '.' : '';
     $('flags').innerHTML =
       (data.persistent ? '' : '<p class="warn">Storage is not connected: answers are only in memory and will be lost. Connect Upstash Redis in Vercel.</p>') +
       (data.discord ? '' : '<p class="warn">Discord is not connected: add DISCORD_WEBHOOK_URL in Vercel to get notifications.</p>');
@@ -272,15 +269,10 @@
   });
 
   $('test').addEventListener('click', function () { act({ action: 'test' }, 'Test message sent. Check Discord.'); });
-  $('host-name').value = hostName;
-  $('host-name').addEventListener('input', function () {
-    hostName = this.value.replace(/\s+/g, ' ').trim().slice(0, 40);
-    try { localStorage.setItem('bday-admin-name', hostName); } catch (e) {}
-  });
   $('share').addEventListener('click', function () {
     var b = this, link = location.origin + '/birthday/admin#' + encodeURIComponent(key);
     navigator.clipboard.writeText(link).then(
-      function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy management link'; }, 1500); },
+      function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy my link'; }, 1500); },
       function () { say('Copying is blocked in this browser.', true); });
   });
   $('forget').addEventListener('click', function () { store.set(''); key = ''; data = null; lock(''); });
@@ -289,7 +281,7 @@
   else lock('');
   // Keep the view fresh, but not while typing a name or mid-save.
   setInterval(function () {
-    if (!key || document.hidden || busy || renaming || removing || $('app').hidden || document.activeElement === $('add-name') || document.activeElement === $('host-name')) return;
+    if (!key || document.hidden || busy || renaming || removing || $('app').hidden || document.activeElement === $('add-name')) return;
     call().then(function () {}, function () {});
   }, 20000);
 })();

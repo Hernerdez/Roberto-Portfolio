@@ -21,34 +21,52 @@ export const dynamic = "force-dynamic"
 const NO_STORE = { "Cache-Control": "private, no-store" }
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE })
 
-/** The host's key travels in the x-admin-key header and must match BIRTHDAY_ADMIN_KEY. */
-function denied(req: Request): NextResponse | null {
-  const expected = process.env.BIRTHDAY_ADMIN_KEY
-  if (!expected) return json({ error: "Management is off: BIRTHDAY_ADMIN_KEY is not set" }, 503)
-  const given = Buffer.from(req.headers.get("x-admin-key") ?? "")
-  const want = Buffer.from(expected)
-  if (given.length !== want.length || !timingSafeEqual(given, want)) return json({ error: "Wrong key" }, 401)
-  return null
-}
-
-/** Optional name the host typed on the management page, for the activity log. */
-function hostName(req: Request): string | undefined {
-  try {
-    return cleanName(decodeURIComponent(req.headers.get("x-admin-name") ?? "")) ?? undefined
-  } catch {
-    return undefined
+/** Each host has their own key, sent in the x-admin-key header:
+ *    BIRTHDAY_ADMIN_KEY          the main host (named by BIRTHDAY_ADMIN_NAME, default "Roberto")
+ *    BIRTHDAY_ADMIN_KEY_<NAME>   a co-host, e.g. BIRTHDAY_ADMIN_KEY_GLADYS signs in as "Gladys"
+ *  Removing a variable (and redeploying) removes that person's access. */
+function hosts(): { name: string; key: string }[] {
+  const out: { name: string; key: string }[] = []
+  for (const [k, v] of Object.entries(process.env)) {
+    if (!v) continue
+    if (k === "BIRTHDAY_ADMIN_KEY") {
+      out.push({ name: process.env.BIRTHDAY_ADMIN_NAME || "Roberto", key: v })
+    } else if (k.startsWith("BIRTHDAY_ADMIN_KEY_")) {
+      const name = k
+        .slice("BIRTHDAY_ADMIN_KEY_".length)
+        .toLowerCase()
+        .split("_")
+        .filter(Boolean)
+        .map((w) => w[0].toUpperCase() + w.slice(1))
+        .join(" ")
+      if (name) out.push({ name, key: v })
+    }
   }
+  return out
 }
 
-async function state() {
-  return { guests: await snapshot(), log: await getLog(), persistent, discord: discordConfigured }
+/** Returns the signed-in host's name, or the error response to send back. */
+function signIn(req: Request): string | NextResponse {
+  const all = hosts()
+  if (!all.length) return json({ error: "Management is off: BIRTHDAY_ADMIN_KEY is not set" }, 503)
+  const given = Buffer.from(req.headers.get("x-admin-key") ?? "")
+  let found: string | null = null
+  for (const h of all) {
+    const want = Buffer.from(h.key)
+    if (given.length === want.length && timingSafeEqual(given, want)) found ??= h.name
+  }
+  return found ?? json({ error: "Wrong key" }, 401)
+}
+
+async function state(you: string) {
+  return { guests: await snapshot(), log: await getLog(), persistent, discord: discordConfigured, you }
 }
 
 export async function GET(req: Request) {
-  const no = denied(req)
-  if (no) return no
+  const host = signIn(req)
+  if (host instanceof NextResponse) return host
   try {
-    return json(await state())
+    return json(await state(host))
   } catch (e) {
     console.error("[api/birthday/admin]", e)
     return json({ error: "Storage is unavailable" }, 503)
@@ -62,8 +80,8 @@ export async function GET(req: Request) {
  *  remove  { id }                                   also deletes their answers
  *  test    {}                                       send a test Discord message */
 export async function POST(req: Request) {
-  const no = denied(req)
-  if (no) return no
+  const host = signIn(req)
+  if (host instanceof NextResponse) return host
   let body: Record<string, unknown>
   try {
     body = await req.json()
@@ -78,7 +96,7 @@ export async function POST(req: Request) {
         const answer = readAnswer(body)
         if (!guest) return json({ error: "Unknown guest" }, 400)
         if (!answer) return json({ error: "Each answer must be true or false" }, 400)
-        await saveAnswer(guest, answer, "host", hostName(req))
+        await saveAnswer(guest, answer, "host", host)
         break
       }
       case "add": {
@@ -110,7 +128,7 @@ export async function POST(req: Request) {
       default:
         return json({ error: "Unknown action" }, 400)
     }
-    return json(await state())
+    return json(await state(host))
   } catch (e) {
     console.error("[api/birthday/admin]", e)
     return json({ error: "Could not save" }, 503)
