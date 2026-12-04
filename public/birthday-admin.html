@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Birthday: manage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #f7efdc; --card: #fffaf0; --ink: #0a0a0c; --muted: #5c5648; --line: #0a0a0c; --soft: #d9cfb6; --fig: #e2eba4; --fig-line: #aab85c; --red: #ef4444; --red-text: #c11f1f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 500 1rem/1.45 Nunito, system-ui, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+  h1, h2 { font-family: Fredoka, sans-serif; line-height: 1.1; margin: 0; }
+  h1 { font-size: 2rem; font-weight: 700; }
+  h2 { font-size: 1.375rem; font-weight: 600; margin: 2.25rem 0 .75rem; }
+  p { margin: 0; }
+  a { color: var(--red-text); font-weight: 700; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  button, input { font: inherit; color: inherit; }
+  .btn { padding: .4375rem .875rem; min-height: 2.5rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); font-weight: 800; font-size: .875rem; cursor: pointer; white-space: nowrap; }
+  .btn.red { background: var(--red); border-color: var(--red); }
+  .btn.quiet { border-color: var(--soft); font-weight: 700; }
+  input[type=text], input[type=password] { min-height: 2.5rem; padding: .375rem .75rem; border: 2px solid var(--line); border-radius: .75rem; background: var(--card); min-width: 0; }
+  .muted { color: var(--muted); font-size: .875rem; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .msg { min-height: 1.5rem; margin-top: .5rem; font-weight: 700; }
+  .msg.bad { color: var(--red-text); }
+  .flags { display: grid; gap: .25rem; margin-top: .75rem; }
+  .flags .warn { color: var(--red-text); font-weight: 700; }
+
+  .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: .5rem; margin-top: 1.25rem; }
+  .counts div { background: var(--card); border: 2px solid var(--line); border-radius: .875rem; padding: .5rem .75rem; }
+  .counts b { display: block; font: 700 1.75rem/1.1 Fredoka, sans-serif; }
+  .counts span { font-size: .8125rem; color: var(--muted); font-weight: 700; }
+
+  .lists { display: grid; gap: .5rem; }
+  .lists > div { display: flex; align-items: flex-start; gap: .75rem; padding: .625rem .75rem; background: var(--card); border: 2px solid var(--line); border-radius: .875rem; }
+  .lists .txt { flex: 1; min-width: 0; }
+  .lists b { font-weight: 800; }
+
+  .guest { border-bottom: 1px solid var(--line); padding: .625rem 0; }
+  .guest .head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .guest .name { font-weight: 800; font-size: 1.0625rem; margin-right: auto; }
+  .guest.waiting .name { color: var(--muted); }
+  .ticks { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .5rem; }
+  .ticks button { padding: .3125rem .75rem; min-height: 2.25rem; border: 2px solid var(--soft); border-radius: 999px; background: none; font-weight: 700; font-size: .875rem; cursor: pointer; }
+  .ticks button[aria-pressed=true] { background: var(--fig); border-color: var(--fig-line); }
+  .ticks button.cant[aria-pressed=true], .ticks button.got[aria-pressed=true] { background: var(--red); border-color: var(--red); }
+  .rename { display: flex; gap: .5rem; margin-top: .5rem; }
+  .rename input { flex: 1; }
+  .add { display: flex; gap: .5rem; margin-top: 1rem; }
+  .add input { flex: 1; }
+
+  .log { list-style: none; margin: 0; padding: 0; }
+  .log li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; padding: .375rem 0; border-bottom: 1px solid var(--soft); font-size: .9375rem; }
+  .log time { color: var(--muted); font-size: .8125rem; padding-top: .125rem; }
+  .log .host { color: var(--muted); font-weight: 700; }
+
+  .gate { margin-top: 2rem; display: grid; gap: .75rem; max-width: 24rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Breanna's birthday: manage</h1>
+    <a href="/birthday">Open the guest page</a>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+
+  <form class="gate" id="gate" hidden>
+    <p>Enter your management key to open this page. It is the value of <code>BIRTHDAY_ADMIN_KEY</code>.</p>
+    <input type="password" id="key" autocomplete="off" aria-label="Management key">
+    <button class="btn red" type="submit">Open</button>
+  </form>
+
+  <div id="app" hidden>
+    <div class="flags" id="flags"></div>
+    <div class="counts" id="counts"></div>
+
+    <h2>Lists to copy</h2>
+    <div class="lists" id="lists"></div>
+
+    <h2>Guests</h2>
+    <p class="muted">Tap a tag to set or clear it for that guest. Changes you make here don't send a Discord message.</p>
+    <div id="guests"></div>
+    <form class="add" id="add">
+      <input type="text" id="add-name" maxlength="40" placeholder="New guest's name" aria-label="New guest's name">
+      <button class="btn red" type="submit">Add guest</button>
+    </form>
+
+    <h2>Activity</h2>
+    <ul class="log" id="log"></ul>
+
+    <h2>Discord</h2>
+    <p class="muted" id="discord-note"></p>
+    <p style="margin-top:.75rem"><button class="btn" id="test" type="button">Send a test message</button>
+      <button class="btn quiet" id="forget" type="button">Lock this page on this device</button></p>
+  </div>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var store = {
+    get: function () { try { return localStorage.getItem('bday-admin-key') || ''; } catch (e) { return ''; } },
+    set: function (v) { try { v ? localStorage.setItem('bday-admin-key', v) : localStorage.removeItem('bday-admin-key'); } catch (e) {} }
+  };
+  // The key can arrive after # in the link; it is saved on this device and removed from the address bar.
+  var key = store.get();
+  if (location.hash.length > 1) {
+    key = decodeURIComponent(location.hash.slice(1));
+    store.set(key);
+    history.replaceState(null, '', location.pathname);
+  }
+
+  var TAGS = [
+    { key: 'game', label: 'Game room' },
+    { key: 'ticket', label: 'Ticket bought', cls: 'got' },
+    { key: 'dinner', label: "Preslee's" },
+    { key: 'bar', label: 'Bar' },
+    { key: 'out', label: "Can't make it", cls: 'cant' }
+  ];
+  var EMPTY = { game: false, ticket: false, dinner: false, bar: false, out: false };
+  var data = null, renaming = null, removing = null, busy = 0;
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function say(text, bad) { $('msg').textContent = text || ''; $('msg').className = 'msg' + (bad ? ' bad' : ''); }
+  function lock(text) { $('app').hidden = true; $('gate').hidden = false; say(text, !!text); }
+
+  function call(body) {
+    busy++;
+    return fetch('/api/birthday/admin', {
+      method: body ? 'POST' : 'GET',
+      cache: 'no-store',
+      headers: body ? { 'x-admin-key': key, 'Content-Type': 'application/json' } : { 'x-admin-key': key },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        busy--;
+        if (r.status === 401) { store.set(''); key = ''; lock('That key is not right.'); throw 0; }
+        if (!r.ok) { say(d.error || 'Something went wrong. Try again.', true); throw 0; }
+        data = d; $('gate').hidden = true; $('app').hidden = false; render();
+        return d;
+      });
+    }, function () { busy--; say('No connection. Try again.', true); throw 0; });
+  }
+  function act(body, done) { say('Saving…'); call(body).then(function () { say(done || 'Saved.'); }, function () {}); }
+
+  function when(t) {
+    var d = new Date(t);
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+
+  function render() {
+    var gs = data.guests;
+    var has = function (f) { return gs.filter(function (p) { return p.answer && p.answer[f]; }); };
+    var waiting = gs.filter(function (p) { return !p.answer; });
+    var noTicket = gs.filter(function (p) { return p.answer && p.answer.game && !p.answer.ticket; });
+
+    $('flags').innerHTML =
+      (data.persistent ? '' : '<p class="warn">Storage is not connected: answers are only in memory and will be lost. Connect Upstash Redis in Vercel.</p>') +
+      (data.discord ? '' : '<p class="warn">Discord is not connected: add DISCORD_WEBHOOK_URL in Vercel to get notifications.</p>');
+    $('discord-note').textContent = data.discord
+      ? 'You get one message when a guest finishes answering or changes their answer.'
+      : 'Not connected yet. Add DISCORD_WEBHOOK_URL in Vercel, then redeploy.';
+    $('test').hidden = !data.discord;
+
+    $('counts').innerHTML = [
+      [gs.length - waiting.length + ' of ' + gs.length, 'answered'],
+      [has('game').length, 'game room'], [has('ticket').length, 'tickets bought'],
+      [has('dinner').length, "Preslee's"], [has('bar').length, 'bar'], [has('out').length, "can't make it"]
+    ].map(function (c) { return '<div><b>' + c[0] + '</b><span>' + c[1] + '</span></div>'; }).join('');
+
+    var lists = [
+      ['Needs a ticket', noTicket], ["Hasn't answered", waiting], ['Game room', has('game')],
+      ['Ticket bought', has('ticket')], ["Preslee's", has('dinner')], ['Grand Prize Bar', has('bar')], ["Can't make it", has('out')]
+    ];
+    $('lists').innerHTML = lists.map(function (l) {
+      var names = l[1].map(function (p) { return p.name; }).join(', ');
+      return '<div><p class="txt"><b>' + esc(l[0]) + ' (' + l[1].length + ')</b><br>' + (names ? esc(names) : '<span class="muted">nobody</span>') + '</p>' +
+        (names ? '<button class="btn" type="button" data-copy="' + esc(l[0] + ': ' + names) + '">Copy</button>' : '') + '</div>';
+    }).join('');
+
+    $('guests').innerHTML = gs.map(function (p) {
+      var a = p.answer || EMPTY;
+      var html = '<div class="guest' + (p.answer ? '' : ' waiting') + '" data-id="' + esc(p.id) + '"><div class="head">' +
+        '<span class="name">' + esc(p.name) + (p.answer ? '' : ' <span class="muted">(no answer)</span>') + '</span>' +
+        '<button class="btn quiet" type="button" data-do="rename">Rename</button>' +
+        (removing === p.id
+          ? '<button class="btn red" type="button" data-do="remove-yes">Remove ' + esc(p.name) + '?</button><button class="btn quiet" type="button" data-do="remove-no">Keep</button>'
+          : '<button class="btn quiet" type="button" data-do="remove">Remove</button>') + '</div>';
+      if (renaming === p.id) html += '<form class="rename"><input type="text" maxlength="40" value="' + esc(p.name) + '" aria-label="New name for ' + esc(p.name) + '"><button class="btn red" type="submit">Save name</button></form>';
+      html += '<div class="ticks">' + TAGS.filter(function (t) { return t.key !== 'ticket' || a.game; }).map(function (t) {
+        return '<button type="button" data-tag="' + t.key + '" aria-pressed="' + !!a[t.key] + '"' + (t.cls ? ' class="' + t.cls + '"' : '') + '>' + t.label + '</button>';
+      }).join('') + '</div></div>';
+      return html;
+    }).join('');
+
+    $('log').innerHTML = data.log.length ? data.log.map(function (e) {
+      return '<li><time>' + esc(when(e.t)) + '</time><span><b>' + esc(e.name) + '</b>: ' + esc(e.text) +
+        (e.by === 'host' ? ' <span class="host">(set by you)</span>' : '') + '</span></li>';
+    }).join('') : '<li><span></span><span class="muted">Nothing yet. Answers will show up here.</span></li>';
+  }
+
+  document.addEventListener('click', function (e) {
+    var copy = e.target.closest('[data-copy]');
+    if (copy) {
+      navigator.clipboard.writeText(copy.dataset.copy).then(
+        function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1500); },
+        function () { say('Copying is blocked in this browser. Select the names and copy them by hand.', true); });
+      return;
+    }
+    var row = e.target.closest('.guest');
+    if (!row || !data) return;
+    var id = row.dataset.id;
+    var p = data.guests.filter(function (g) { return g.id === id; })[0];
+    var tag = e.target.closest('[data-tag]');
+    var todo = e.target.closest('[data-do]');
+    if (tag) {
+      var k = tag.dataset.tag, next = Object.assign({}, EMPTY, p.answer || {});
+      next[k] = !next[k];
+      if (k === 'out' && next.out) next = Object.assign({}, EMPTY, { out: true });
+      if (k !== 'out') next.out = false;
+      if (!next.game) next.ticket = false;
+      act(Object.assign({ action: 'answer', id: id }, next));
+    } else if (todo) {
+      var what = todo.dataset.do;
+      if (what === 'rename') { renaming = renaming === id ? null : id; removing = null; render(); var i = document.querySelector('.rename input'); if (i) i.select(); }
+      else if (what === 'remove') { removing = id; renaming = null; render(); }
+      else if (what === 'remove-no') { removing = null; render(); }
+      else if (what === 'remove-yes') { removing = null; act({ action: 'remove', id: id }, 'Removed ' + p.name + '.'); }
+    }
+  });
+
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (e.target.id === 'gate') { key = $('key').value.trim(); store.set(key); $('key').value = ''; say('Opening…'); call().then(function () { say(''); }, function () {}); }
+    else if (e.target.id === 'add') { var n = $('add-name').value.trim(); if (!n) return; $('add-name').value = ''; act({ action: 'add', name: n }, 'Added ' + n + '.'); }
+    else if (e.target.classList.contains('rename')) { var id = renaming; renaming = null; act({ action: 'rename', id: id, name: e.target.querySelector('input').value }); }
+  });
+
+  $('test').addEventListener('click', function () { act({ action: 'test' }, 'Test message sent. Check Discord.'); });
+  $('forget').addEventListener('click', function () { store.set(''); key = ''; data = null; lock(''); });
+
+  if (key) call().then(function () {}, function () {});
+  else lock('');
+  // Keep the view fresh, but not while typing a name or mid-save.
+  setInterval(function () {
+    if (!key || document.hidden || busy || renaming || removing || $('app').hidden || document.activeElement === $('add-name')) return;
+    call().then(function () {}, function () {});
+  }, 20000);
+})();
+</script>
+</body>
+</html>

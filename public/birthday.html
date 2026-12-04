@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en" data-lights="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Breanna's birthday</title>
+<meta name="description" content="Saturday, December 26. The plan, the guest list and how to get your game room ticket.">
+<script>
+  // Set before paint so the page doesn't flash cream when dark mode was chosen.
+  try { if (localStorage.getItem('bday-lights') === 'off') document.documentElement.dataset.lights = 'off'; } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Colors. Cream by default; the Dark mode button switches to the glowing set. */
+  :root {
+    --bg: #f7efdc;      /* cream */
+    --card: #fffaf0;
+    --ink: #0a0a0c;     /* the site's black */
+    --muted: #5c5648;
+    --line: #0a0a0c;
+    --fig: #e2eba4;     /* figure body */
+    --fig-line: #aab85c;
+    --face: #3c4022;
+    --red: #ef4444;     /* the site's red */
+    --red-text: #c11f1f;
+    --on: #0a0a0c;      /* pressed toggle background */
+    --on-text: #e9ff9c;
+    --glow: none;
+    --text-glow: none;
+    color-scheme: light;
+  }
+  :root[data-lights="off"] {
+    --bg: #0a0a0c;
+    --card: #131316;
+    --ink: #e6f6df;
+    --muted: #98a596;
+    --line: #2c322c;
+    --fig: #74ff86;     /* signature glow green */
+    --fig-line: #3fe45a;
+    --face: #0c3a14;
+    --red-text: #ff7a72;
+    --on: #74ff86;
+    --on-text: #06210b;
+    --glow: drop-shadow(0 0 6px #74ff86cc) drop-shadow(0 0 22px #3fe45a88);
+    --text-glow: 0 0 10px #74ff86aa, 0 0 34px #3fe45a66;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 500 1.0625rem/1.5 Nunito, system-ui, sans-serif;
+    transition: background-color .5s, color .5s;
+  }
+  main { max-width: 34rem; margin: 0 auto; padding: 0 1.125rem 3rem; }
+  h1, h2, h3 { font-family: Fredoka, Nunito, sans-serif; line-height: 1.05; margin: 0; }
+  h2 { font-size: 1.75rem; font-weight: 600; margin: 3rem 0 1rem; }
+  :root[data-lights="off"] h1, :root[data-lights="off"] h2 { color: var(--fig); text-shadow: var(--text-glow); }
+  p { margin: 0; }
+  a { color: var(--red-text); font-weight: 700; text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 6px; }
+  .fig { fill: var(--fig); stroke: var(--fig-line); stroke-width: 2; stroke-linejoin: round; }
+  .face { fill: var(--face); stroke: none; }
+  .mouth { fill: none; stroke: var(--face); stroke-width: 2; stroke-linecap: round; }
+  .hat { fill: var(--red); stroke: none; }
+  svg.glows { filter: var(--glow); transition: filter .5s; overflow: visible; }
+
+  /* Hero: three figures on a shelf, the name underneath. */
+  .hero { padding-top: 1rem; }
+  .mode { display: block; margin: 0 0 1.25rem auto; padding: .5rem 1rem; min-height: 2.75rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 800 .9375rem Nunito, sans-serif; cursor: pointer; }
+  :root[data-lights="off"] .mode { border-color: var(--fig); color: var(--fig); box-shadow: 0 0 12px #74ff8655; }
+  .shelf { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 .5rem; border-bottom: 5px solid var(--line); border-radius: 0 0 3px 3px; }
+  .shelf svg { width: 26%; max-width: 7rem; height: auto; margin-bottom: -2px; }
+  .shelf svg:nth-child(2) { width: 30%; max-width: 8rem; }
+  h1 { font-size: clamp(3.25rem, 17vw, 5.5rem); font-weight: 700; letter-spacing: -.02em; margin-top: 1.25rem; }
+  .when { font-family: Fredoka, sans-serif; font-weight: 500; font-size: 1.375rem; margin-top: .5rem; }
+
+  /* Plan: a real sequence, so it reads as a timeline. */
+  .plan { list-style: none; margin: 0; padding: 0; }
+  .stop { display: grid; grid-template-columns: 4.25rem 1fr; column-gap: .875rem; }
+  .stop time { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 1.125rem; padding-top: .0625rem; }
+  .stop h3 { font-size: 1.25rem; font-weight: 600; }
+  .stop .where { color: var(--muted); font-size: .9375rem; margin-top: .125rem; }
+  .stop .note { margin-top: .375rem; font-size: .9375rem; }
+  .stop .links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .375rem; font-size: .9375rem; }
+  .drive { display: grid; grid-template-columns: 4.25rem 1fr; column-gap: .875rem; align-items: center; color: var(--muted); font-size: .875rem; font-weight: 700; }
+  .drive::before { content: ""; justify-self: start; margin-left: 1rem; height: 2.75rem; border-left: 3px dotted var(--fig-line); }
+
+  /* Ticket guide */
+  .ticket { position: relative; margin-top: 4.5rem; padding: 1.25rem 1.125rem 1.25rem; background: var(--card); border: 2px solid var(--line); border-radius: 1.25rem; }
+  .ticket h2 { margin: 0 0 .75rem; }
+  .peek { position: absolute; right: 1.25rem; top: -3.3rem; width: 5.5rem; height: auto; }
+  .steps { margin: 0; padding-left: 1.375rem; }
+  .steps li { padding-left: .25rem; margin-top: .625rem; }
+  .steps li::marker { font-family: Fredoka, sans-serif; font-weight: 700; color: var(--red-text); }
+  .buy { display: block; margin-top: 1.125rem; padding: .875rem 1rem; text-align: center; text-decoration: none; background: var(--red); color: #0a0a0c; border-radius: .875rem; font: 600 1.125rem Fredoka, sans-serif; }
+  .buy:active { transform: translateY(1px); }
+  .small { color: var(--muted); font-size: .875rem; margin-top: .75rem; }
+
+  /* Guest list */
+  .totals { color: var(--muted); margin-bottom: .875rem; }
+  .totals b { color: var(--ink); font-weight: 800; }
+  .honor { display: flex; align-items: center; gap: .75rem; padding: .625rem .25rem; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 1.1875rem; border-bottom: 2px solid var(--line); }
+  .honor svg { width: 2.25rem; height: auto; }
+  .honor span { color: var(--muted); font: 500 .9375rem Nunito, sans-serif; margin-left: auto; }
+  .guests { list-style: none; margin: 0; padding: 0; }
+  .guest { border-bottom: 1px solid var(--line); transition: opacity .3s; }
+  /* While one name is open, the rest step back so it's clear what is being edited. */
+  .guests.editing .guest:not(.open) { opacity: .35; }
+  .guest.open { position: relative; margin: .875rem -.5rem; padding: .125rem .75rem .875rem; border-bottom: 0; border-radius: 1.25rem; background: var(--card); }
+  .trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .trace rect { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 1; }
+  :root[data-lights="off"] .trace rect { stroke: var(--fig); filter: drop-shadow(0 0 6px #74ff86aa); }
+  /* Opening: the outline draws itself, then the choices follow it in, top to bottom. */
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(-.5rem); } to { opacity: 1; transform: none; } }
+  .guest.fresh { animation: rise .25s ease-out both; }
+  .guest.fresh .trace rect { animation: draw .8s cubic-bezier(.6, 0, .2, 1) both; }
+  .guest.fresh .panel > p:first-child, .guest.fresh .choices > *, .guest.fresh .foot { animation: rise .35s ease-out both; }
+  .guest.fresh .panel > p:first-child { animation-delay: .1s; }
+  .guest.fresh .choices > :nth-child(1) { animation-delay: .18s; }
+  .guest.fresh .choices > :nth-child(2) { animation-delay: .26s; }
+  .guest.fresh .choices > :nth-child(3) { animation-delay: .34s; }
+  .guest.fresh .choices > :nth-child(4) { animation-delay: .42s; }
+  .guest.fresh .choices > :nth-child(5) { animation-delay: .5s; }
+  .guest.fresh .foot { animation-delay: .58s; }
+  .sub.fresh { animation: rise .35s ease-out both; }
+  .foot { display: flex; align-items: center; gap: .75rem; margin-top: .875rem; }
+  .foot .status { flex: 1; margin: 0; }
+  .done { flex: none; padding: .5rem 1.375rem; min-height: 2.75rem; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: 600 1.0625rem Fredoka, sans-serif; cursor: pointer; }
+  .close { margin-left: auto; padding: .25rem .75rem; border: 2px solid var(--line); border-radius: 999px; font-size: .8125rem; font-weight: 800; }
+  .guest > button { width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .625rem; padding: .75rem .25rem; background: none; border: 0; color: inherit; font: 700 1.0625rem Nunito, sans-serif; text-align: left; cursor: pointer; }
+  .guest.waiting > button .name { opacity: .55; }
+  .guest .me { font-size: .75rem; font-weight: 800; color: var(--on-text); background: var(--on); border-radius: 999px; padding: .0625rem .5rem; }
+  .guest .marks { margin-left: auto; align-items: center; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem; font-size: .8125rem; font-weight: 700; }
+  .mark { padding: .0625rem .5rem; border-radius: 999px; border: 1.5px solid var(--fig-line); background: var(--fig); color: #1c2206; }
+  :root[data-lights="off"] .mark { background: transparent; color: var(--fig); }
+  .mark.got { border-color: var(--red); background: var(--red); color: #0a0a0c; }
+  .mark.none, .mark.cant { background: none; border-style: dashed; border-color: var(--muted); color: var(--muted); }
+  .guest > button:hover .name { text-decoration: underline; text-underline-offset: 4px; }
+  .tap { margin-left: auto; padding: .25rem .75rem; border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-size: .8125rem; font-weight: 800; }
+  .chev { flex: none; width: .625rem; height: .625rem; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(-45deg); transition: transform .2s; }
+  .guest > button[aria-expanded="true"] .chev { transform: rotate(45deg); }
+  .howto { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 1.1875rem; line-height: 1.25; margin-bottom: .5rem; }
+  .panel { padding: .25rem 0 0; }
+  .panel > p:first-child { font-size: .9375rem; color: var(--muted); margin-bottom: .625rem; }
+  .choices { display: grid; gap: .5rem; }
+  .choice { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3.25rem; padding: .625rem .875rem; border: 2px solid var(--line); border-radius: .875rem; background: var(--card); color: var(--ink); font: 500 1rem/1.25 Nunito, sans-serif; text-align: left; cursor: pointer; }
+  .choice b { display: block; font-weight: 800; }
+  .choice small { color: var(--muted); font-size: .875rem; }
+  .choice .box { flex: none; width: 1.5rem; height: 1.5rem; border: 2px solid var(--ink); border-radius: .4375rem; display: grid; place-items: center; }
+  .choice[aria-pressed="true"] .box { background: var(--on); border-color: var(--on); }
+  .choice[aria-pressed="true"] .box::after { content: ""; width: .375rem; height: .75rem; margin-top: -.1875rem; border-right: 3px solid var(--on-text); border-bottom: 3px solid var(--on-text); transform: rotate(45deg); }
+  .choice.cant[aria-pressed="true"] .box { background: var(--red); border-color: var(--red); }
+  .choice.cant[aria-pressed="true"] .box::after { border-color: #0a0a0c; }
+  /* The ticket question hangs off "Game room". */
+  .sub { margin-left: 1.375rem; padding-left: 1rem; border-left: 3px solid var(--fig-line); display: grid; gap: .625rem; }
+  .sub .need { font-weight: 800; }
+  .sub .buy { margin-top: 0; }
+  .pick { margin-top: 1rem; font-weight: 800; }
+  .stub { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: .25rem 1.5rem; margin: .5rem 0 0; padding: .75rem 1rem; border: 2px dashed var(--line); border-radius: .875rem; }
+  .sub .stub { margin: 0; }
+  .stub dt { color: var(--muted); font-size: .8125rem; font-weight: 700; }
+  .stub dd { margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 1.125rem; white-space: nowrap; }
+  .status { min-height: 1.5rem; margin: .625rem 0 0; font-size: .9375rem; color: var(--muted); }
+  .status.bad { color: var(--red-text); font-weight: 700; }
+  .offline { padding: 1rem; border: 2px dashed var(--muted); border-radius: 1rem; }
+
+  footer { margin-top: 3.5rem; text-align: center; color: var(--muted); font-size: .9375rem; }
+  footer svg { width: 9rem; height: auto; display: block; margin: 0 auto .5rem; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- Mascots: little glow figures in party hats. Edit the shapes here. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sit" viewBox="0 0 90 112">
+    <path class="hat" d="M36 12 L49 -8 L58 14 Z"/>
+    <path class="fig" d="M27 62 Q25 108 34 110 L62 110 Q70 108 66 62 Z"/>
+    <ellipse class="fig" cx="33" cy="101" rx="13" ry="9"/>
+    <ellipse class="fig" cx="59" cy="101" rx="13" ry="9"/>
+    <path class="fig" d="M24 68 Q14 86 30 92 Q38 92 36 84 Q28 80 32 68 Z"/>
+    <path class="fig" d="M68 68 Q78 86 62 92 Q54 92 56 84 Q64 80 60 68 Z"/>
+    <circle class="fig" cx="46" cy="38" r="28"/>
+    <circle class="face" cx="37" cy="40" r="2.6"/>
+    <circle class="face" cx="55" cy="40" r="2.6"/>
+    <path class="mouth" d="M43 50 h6"/>
+  </symbol>
+  <symbol id="peek" viewBox="0 0 90 56">
+    <path class="hat" d="M30 12 L40 -9 L52 11 Z"/>
+    <circle class="fig" cx="45" cy="40" r="28"/>
+    <circle class="face" cx="36" cy="38" r="2.6"/>
+    <circle class="face" cx="54" cy="38" r="2.6"/>
+    <ellipse class="fig" cx="14" cy="53" rx="9" ry="6"/>
+    <ellipse class="fig" cx="76" cy="53" rx="9" ry="6"/>
+  </symbol>
+  <symbol id="nap" viewBox="0 0 170 62">
+    <path class="fig" d="M52 30 Q52 18 66 18 L128 20 Q150 20 160 34 Q166 46 152 50 L66 52 Q52 52 52 40 Z"/>
+    <path class="fig" d="M84 40 Q96 56 112 50 Q116 44 108 42 Q98 44 94 36 Z"/>
+    <circle class="fig" cx="32" cy="32" r="27"/>
+    <path class="hat" d="M10 16 L-6 0 L24 6 Z"/>
+    <path class="mouth" d="M20 30 q3 3 6 0"/>
+    <path class="mouth" d="M36 30 q3 3 6 0"/>
+    <path class="mouth" d="M29 42 h5"/>
+  </symbol>
+  <symbol id="head" viewBox="0 0 60 60">
+    <path class="hat" d="M22 10 L31 -6 L38 10 Z"/>
+    <circle class="fig" cx="30" cy="34" r="24"/>
+    <circle class="face" cx="22" cy="35" r="2.4"/>
+    <circle class="face" cx="38" cy="35" r="2.4"/>
+    <path class="mouth" d="M26 44 q4 4 8 0"/>
+  </symbol>
+</svg>
+
+<main>
+  <header class="hero">
+    <button class="mode" id="mode" type="button" aria-pressed="false">Dark mode</button>
+    <div class="shelf" aria-hidden="true">
+      <svg class="glows" viewBox="0 0 90 112"><use href="#sit"/></svg>
+      <svg class="glows" viewBox="0 0 90 112"><use href="#sit"/></svg>
+      <svg class="glows" viewBox="0 0 90 112"><use href="#sit"/></svg>
+    </div>
+    <h1>Breanna's birthday</h1>
+    <p class="when">Saturday, December 26</p>
+  </header>
+
+  <section aria-labelledby="plan-h">
+    <h2 id="plan-h">The plan</h2>
+    <ol class="plan">
+      <li class="stop">
+        <time>4:45 pm</time>
+        <div>
+          <h3>Meet at Bam Kazam</h3>
+          <p class="where">8200 Washington Ave, Suite 100, Houston, TX 77007</p>
+          <p class="note">Game room starts at 5:00 pm and runs two hours. Wear closed-toe shoes and clothes you can move in.</p>
+          <p class="links">
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Bam+Kazam%2C+8200+Washington+Ave+Suite+100%2C+Houston%2C+TX+77007" target="_blank" rel="noopener">Open in Maps</a>
+            <a href="https://bamkazam.com/houston/" target="_blank" rel="noopener">Bam Kazam site</a>
+          </p>
+        </div>
+      </li>
+      <li class="drive" aria-label="Drive to Preslee's">about 10 min drive</li>
+      <li class="stop">
+        <time>7:30 pm</time>
+        <div>
+          <h3>Dinner at Preslee's</h3>
+          <p class="where">1430 W 19th St, Houston, TX 77008</p>
+          <p class="note">It's counter service: grab a seat with us and order at the register whenever you want something.</p>
+          <p class="links">
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Preslee%27s%2C+1430+W+19th+St%2C+Houston%2C+TX+77008" target="_blank" rel="noopener">Open in Maps</a>
+            <a href="https://www.presleeshtx.com/" target="_blank" rel="noopener">Preslee's site</a>
+          </p>
+        </div>
+      </li>
+      <li class="drive" aria-label="Drive to Grand Prize Bar">about 20 min drive</li>
+      <li class="stop">
+        <time>After</time>
+        <div>
+          <h3>Grand Prize Bar</h3>
+          <p class="where">1010 Banks St, Houston, TX 77006</p>
+          <p class="note">We head over once dinner winds down.</p>
+          <p class="links">
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Grand+Prize+Bar%2C+1010+Banks+St%2C+Houston%2C+TX+77006" target="_blank" rel="noopener">Open in Maps</a>
+            <a href="https://www.instagram.com/grandprizebar/" target="_blank" rel="noopener">Grand Prize on Instagram</a>
+          </p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="ticket" aria-labelledby="ticket-h">
+    <svg class="peek glows" viewBox="0 0 90 56" aria-hidden="true"><use href="#peek"/></svg>
+    <h2 id="ticket-h">Get your game room ticket</h2>
+    <ol class="steps">
+      <li>Bookings need at least 3 players. Coming solo or as a pair? Text Roberto and he'll put you on a team.</li>
+      <li>On Bam Kazam's Houston page, choose <strong>Saturday, December 26</strong> and the <strong>5:00 pm</strong> session, the same one as the rest of us.</li>
+      <li>Come back here, tap your name and tick <strong>I got my ticket</strong>.</li>
+    </ol>
+    <p class="pick">On the booking page, pick exactly this:</p>
+    <dl class="stub"><div><dt>Location</dt><dd>Houston</dd></div><div><dt>Date</dt><dd>Sat, Dec 26</dd></div><div><dt>Time</dt><dd>5:00 pm</dd></div></dl>
+    <a class="buy" href="https://bamkazam.com/houston/#tickets" target="_blank" rel="noopener">Book the 5:00 pm session</a>
+    <p class="small">Bam Kazam texts you a waiver link after you book. Sign it before you arrive.</p>
+  </section>
+
+  <section aria-labelledby="guests-h">
+    <h2 id="guests-h">Who's coming</h2>
+    <p class="howto">Find your name and tap it to say what you're in for.</p>
+    <p class="totals" id="totals">Loading the guest list…</p>
+    <div class="honor">
+      <svg class="glows" viewBox="0 0 60 60" aria-hidden="true"><use href="#head"/></svg>
+      Breanna <span>birthday girl</span>
+    </div>
+    <ul class="guests" id="guests"></ul>
+    <p class="small">Not on the list? Text Roberto.</p>
+  </section>
+
+  <footer>
+    <svg class="glows" viewBox="0 0 170 62" aria-hidden="true"><use href="#nap"/></svg>
+    See you on the 26th.
+  </footer>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  // Dark mode button: cream page <-> black page with glowing figures
+  var mode = document.getElementById('mode');
+  function paintMode() {
+    var dark = root.dataset.lights === 'off';
+    mode.setAttribute('aria-pressed', String(dark));
+    mode.textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  mode.addEventListener('click', function () {
+    root.dataset.lights = root.dataset.lights === 'off' ? 'on' : 'off';
+    store.set('bday-lights', root.dataset.lights);
+    paintMode();
+  });
+  paintMode();
+
+  // Guest list
+  var CHOICES = {
+    game: { label: 'Game room', hint: 'Bam Kazam, 5:00 to 7:00 pm' },
+    ticket: { label: 'I got my ticket', hint: '' },
+    dinner: { label: "Preslee's", hint: 'Dinner, 7:30 pm' },
+    bar: { label: 'Grand Prize Bar', hint: 'After dinner' },
+    out: { label: "Can't make it", hint: '' }
+  };
+  var BOOK = '<p class="need">No ticket yet? Book exactly this:</p>' +
+    '<dl class="stub"><div><dt>Location</dt><dd>Houston</dd></div><div><dt>Date</dt><dd>Sat, Dec 26</dd></div><div><dt>Time</dt><dd>5:00 pm</dd></div></dl>' +
+    '<a class="buy" href="https://bamkazam.com/houston/#tickets" target="_blank" rel="noopener">Book the 5:00 pm session</a>' +
+    '<p class="small" style="margin:0">Then come back and tick the box above.</p>';
+  function choice(key, cur) {
+    var c = CHOICES[key];
+    return '<button type="button" class="choice' + (key === 'out' ? ' cant' : '') + '" data-choice="' + key + '" aria-pressed="' + !!cur[key] + '">' +
+      '<span class="box" aria-hidden="true"></span><span><b>' + c.label + '</b>' + (c.hint ? '<small>' + c.hint + '</small>' : '') + '</span></button>';
+  }
+  var EMPTY = { game: false, ticket: false, dinner: false, bar: false, out: false };
+  var listEl = document.getElementById('guests');
+  var totalsEl = document.getElementById('totals');
+  var status = { text: '', bad: false };
+  var guests = null;
+  var me = store.get('bday-me');   // the name this browser last answered as
+  var openId = null;               // the name being edited right now
+  var fresh = false, subFresh = false; // play the opening animation on the next render only
+  var shown = '';
+  function sig(gs) {
+    return JSON.stringify(gs.map(function (p) { var a = p.answer; return [p.id, p.name, a && (a.game || a.dinner || a.bar || a.out) ? a : null]; }));
+  }
+  var saving = 0;
+  // Once a guest stops tapping, tell the server so the host gets one notification.
+  var doneTimer = null, doneId = null;
+  function done(now) {
+    clearTimeout(doneTimer);
+    if (!doneId) return;
+    var body = JSON.stringify({ id: doneId, notify: true });
+    if (now && navigator.sendBeacon) { navigator.sendBeacon('/api/birthday', new Blob([body], { type: 'application/json' })); doneId = null; return; }
+    doneTimer = setTimeout(function () {
+      if (saving) return done();
+      fetch('/api/birthday', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+      doneId = null;
+    }, 8000);
+  }
+  window.addEventListener('pagehide', function () { done(true); });
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function say(text, bad) {
+    status = { text: text, bad: !!bad };
+    var el = document.getElementById('status');
+    if (el) { el.textContent = text; el.className = 'status' + (bad ? ' bad' : ''); }
+  }
+
+  function render() {
+    var n = { game: 0, ticket: 0, dinner: 0, bar: 0 }, waiting = 0;
+    guests.forEach(function (p) {
+      if (!p.answer) { waiting++; return; }
+      for (var k in n) if (p.answer[k]) n[k]++;
+    });
+    totalsEl.innerHTML = '<b>' + n.game + '</b> for the game room (<b>' + n.ticket + '</b> with tickets), <b>' +
+      n.dinner + "</b> for Preslee's, <b>" + n.bar + '</b> for the bar. ' +
+      (waiting ? waiting + ' still to answer.' : 'Everyone has answered.');
+
+    shown = sig(guests);
+    listEl.classList.toggle('editing', guests.some(function (p) { return p.id === openId; }));
+    listEl.innerHTML = guests.map(function (p) {
+      var a = p.answer, open = p.id === openId, mine = p.id === me, marks;
+      if (!a) marks = open ? '' : '<span class="tap">Tap to answer</span>';
+      else if (a.out) marks = '<span class="mark cant">can\'t make it</span>';
+      else marks = (a.game ? '<span class="mark' + (a.ticket ? ' got">game room, ticket bought' : '">game room, no ticket yet') + '</span>' : '') +
+        (a.dinner ? '<span class="mark">Preslee\'s</span>' : '') + (a.bar ? '<span class="mark">bar</span>' : '');
+      var row = '<li class="guest' + (a || open ? '' : ' waiting') + (open ? ' open' + (fresh ? ' fresh' : '') : '') + '">' +
+        (open ? '<svg class="trace" aria-hidden="true"><rect width="100%" height="100%" rx="20" pathLength="1"/></svg>' : '') +
+        '<button type="button" data-id="' + esc(p.id) + '" aria-expanded="' + open + '">' +
+        '<span class="name">' + esc(p.name) + '</span>' + (mine || open ? '<span class="me">you</span>' : '') +
+        (open ? '<span class="close">Close</span>' : '<span class="marks">' + marks + '</span><span class="chev" aria-hidden="true"></span>') + '</button>';
+      if (open) {
+        var cur = a || EMPTY;
+        row += '<div class="panel"><p>What are you in for, ' + esc(p.name) + '?</p><div class="choices">' +
+          choice('game', cur) +
+          (cur.game ? '<div class="sub' + (subFresh ? ' fresh' : '') + '">' + choice('ticket', cur) + (cur.ticket ? '' : BOOK) + '</div>' : '') +
+          choice('dinner', cur) + choice('bar', cur) + choice('out', cur) + '</div><div class="foot"><p class="status' + (status.bad ? ' bad' : '') + '" id="status" role="status">' + esc(status.text) + '</p>' +
+          '<button type="button" class="done" data-done>Done</button></div></div>';
+      }
+      return row + '</li>';
+    }).join('');
+    fresh = subFresh = false;
+  }
+
+  function offline() {
+    totalsEl.textContent = '';
+    listEl.innerHTML = '<li class="offline">The guest list isn\'t loading right now. Text Roberto to tell him what you\'re in for, or try again in a minute.</li>';
+  }
+
+  function load() {
+    if (saving) return;
+    fetch('/api/birthday', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { if (!saving && sig(d.guests) !== shown) { guests = d.guests; render(); } })
+      .catch(function () { if (!guests) offline(); });
+  }
+
+  function save(p, next) {
+    var before = p.answer;
+    p.answer = next;
+    render();
+    saving++;
+    say('Saving…');
+    fetch('/api/birthday', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ id: p.id }, next))
+    })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { saving--; if (!saving) { if (sig(d.guests) !== shown) { guests = d.guests; render(); } else guests = d.guests; say('Saved.'); } doneId = p.id; done(); })
+      .catch(function () {
+        saving--;
+        p.answer = before;
+        render();
+        say("That didn't save. Check your connection and tap it again.", true);
+      });
+  }
+
+  listEl.addEventListener('click', function (e) {
+    var choice = e.target.closest('[data-choice]');
+    var row = e.target.closest('[data-id]');
+    if (choice) {
+      var p = guests.filter(function (g) { return g.id === openId; })[0];
+      if (!p) return;
+      var key = choice.dataset.choice;
+      var next = Object.assign({}, EMPTY, p.answer || {});
+      next[key] = !next[key];
+      if (key === 'out' && next.out) next = Object.assign({}, EMPTY, { out: true });
+      if (key !== 'out') next.out = false;
+      if (!next.game) next.ticket = false;
+      subFresh = key === 'game' && next.game;
+      save(p, next);
+      var again = listEl.querySelector('[data-choice="' + key + '"]');
+      if (again) again.focus();
+    } else if (row || e.target.closest('[data-done]')) {
+      var id = row ? row.dataset.id : openId;
+      if (openId === id) {           // Close or Done
+        openId = null;
+        done(true);
+      } else {
+        openId = me = id;
+        fresh = true;
+        store.set('bday-me', me);
+      }
+      say('');
+      render();
+      var btn = listEl.querySelector('[data-id="' + id + '"]');
+      if (btn) {
+        btn.focus({ preventScroll: true });
+        if (openId) btn.closest('.guest').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }
+  });
+
+  load();
+  setInterval(function () { if (!document.hidden) load(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) done(true); else load(); });
+})();
+</script>
+</body>
+</html>
