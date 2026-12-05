@@ -51,13 +51,13 @@ Open the management page once with the key after a `#`: `https://www.hernerdez.c
 
 - **Header**: name and date. The page is cream with pale green figures; a Dark mode button at the top right turns it black and makes the figures glow. The page itself does not mention the surprise, so say it in your text.
 - **The plan**
-  - 4:45 pm: meet at Bam Kazam, 8200 Washington Ave, Suite 100, Houston, TX 77007 (game room 5:00 to 7:00 pm)
+  - 4:45 pm: meet at Bam Kazam, 8200 Washington Ave, Suite 100, Houston, TX 77007 (game room 5:00 to 7:00 pm, played in teams of 3 to 6; the note says some rooms have climbing and crawling)
   - about 10 min drive
   - 7:30 pm: dinner at Preslee's, 1430 W 19th St, Houston, TX 77008 (counter service)
   - about 20 min drive
   - After dinner: Grand Prize Bar, 1010 Banks St, Houston, TX 77006
   - Each stop has an "Open in Maps" link and a link to the venue.
-- **Game room tickets**: Roberto books the 5:00 pm session for the whole group. Guests Zelle him $43.29 by Friday, December 18 and tick "I paid Roberto". His Zelle number is printed there with a copy button.
+- **Game room tickets**: Roberto books the 5:00 pm session for the whole group. Guests Zelle him $43.29 by Friday, December 18 and tick "I paid Roberto". His Zelle number is printed there with a copy button. Step 4 tells them to sign Bam Kazam's waiver; once the link is set, a "Sign the waiver" button appears here and under each guest's Game room tick.
 - **Who's coming**: a card per stop (Game room, Preslee's, Grand Prize Bar) with the count and the names going, then Breanna at the top of the list with her mascot, and every guest. Tap a name to tick Game room, Preslee's, Grand Prize Bar or Can't make it. Ticking Game room opens "I paid Roberto" underneath it; until that is ticked, the amount and deadline sit right there. "Paid" is self-reported, so check it against Zelle and correct it on the management page. Each tap saves right away and shows up for everyone within 30 seconds.
 
 ## How the guest list works
@@ -75,6 +75,7 @@ Open the management page once with the key after a `#`: `https://www.hernerdez.c
 | Her name, date | the `<h1>` and `.when` line in `public/birthday.html`, plus step 2 of the ticket guide |
 | Times, venues, addresses, drive times | the `<ol class="plan">` block |
 | Ticket amount, deadline, steps | the `<section class="ticket">` block, and `BOOK` in the script at the bottom (the copy shown under a guest's Game room tick) |
+| Waiver link | `WAIVER` in the script at the bottom of `public/birthday.html`. Empty until Bam Kazam emails the link after booking. |
 | Colors | the two `:root` blocks at the top of `<style>` (the first is the cream page, the second is dark mode) |
 | Mascots | the `<symbol>` SVGs near the top of `<body>` |
 
@@ -82,7 +83,9 @@ Open the management page once with the key after a `#`: `https://www.hernerdez.c
 
 - The page has `<meta name="robots" content="noindex">` and is not linked from the site navigation. It is still public to anyone with the link, and it shows Roberto's Zelle phone number, so only send the link to guests.
 - Fonts (Fredoka, Nunito) load from Google Fonts. Nothing else is external.
-- $43.29 is Bam Kazam's listed Saturday price ($39.99) plus 8.25% sales tax. Confirm the real per-person total when booking.
+- $43.29 is Bam Kazam's listed Saturday price ($39.99) plus 8.25% sales tax. The page stays at that amount on purpose.
+- Bam Kazam's reply (December 4): 5:00 pm on December 26 was available. 19 players cost $740.24, which is $38.96 each with the 10% discount for groups of 19 or more. They don't hold a session without full payment. Unused tickets are refunded before the date or on site, and tickets can be added if there is room.
+- Every player signs a waiver. The link comes by email once the reservation is confirmed; put it in `WAIVER` and forward it to the group.
 - Drive times are estimates for light traffic, written in by hand.
 
 ## After the party

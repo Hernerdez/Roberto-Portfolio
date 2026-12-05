@@ -249,7 +249,7 @@
         <div>
           <h3>Meet at Bam Kazam</h3>
           <p class="where">8200 Washington Ave, Suite 100, Houston, TX 77007</p>
-          <p class="note">Game room starts at 5:00 pm and runs two hours. Wear closed-toe shoes and clothes you can move in.</p>
+          <p class="note">Game room starts at 5:00 pm and runs two hours. We play in teams of 3 to 6. Some rooms have climbing and crawling, so wear closed-toe shoes and clothes you can move in.</p>
           <p class="links">
             <a href="https://www.google.com/maps/dir/?api=1&destination=Bam+Kazam%2C+8200+Washington+Ave+Suite+100%2C+Houston%2C+TX+77007" target="_blank" rel="noopener">Open in Maps</a>
             <a href="https://bamkazam.com/houston/" target="_blank" rel="noopener">Bam Kazam site</a>
@@ -293,9 +293,11 @@
       <li>Zelle <strong>$43.29</strong> to Roberto at <strong>281-738-6812</strong> by <strong>Friday, December 18</strong>.</li>
       <li>Come back here, tap your name and tick <strong>I paid Roberto</strong>.</li>
       <li>Roberto books a spot for everyone who has paid by the 18th.</li>
+      <li>Sign the Bam Kazam waiver before you come. Everyone who plays needs one. Roberto sends the link once we're booked.</li>
     </ol>
     <dl class="stub"><div><dt>Amount</dt><dd>$43.29</dd></div><div><dt>Pay by</dt><dd>Fri, Dec 18</dd></div><div><dt>Zelle to</dt><dd>281-738-6812</dd></div></dl>
     <button class="copy" type="button" data-copy="2817386812">Copy Zelle number</button>
+    <p id="waiver" hidden></p>
   </section>
 
   <section aria-labelledby="guests-h">
@@ -345,6 +347,10 @@
     bar: { label: 'Grand Prize Bar', hint: 'After dinner' },
     out: { label: "Can't make it", hint: '' }
   };
+  // Bam Kazam's waiver link. Paste it between the quotes once the booking is confirmed.
+  var WAIVER = '';
+  var SIGN = WAIVER ? '<a class="buy" href="' + WAIVER + '" target="_blank" rel="noopener">Sign the waiver</a>' : '';
+  if (SIGN) { var w = document.getElementById('waiver'); w.innerHTML = SIGN; w.hidden = false; }
   var BOOK = '<p class="need">Not paid yet? Zelle Roberto for your ticket:</p>' +
     '<dl class="stub"><div><dt>Amount</dt><dd>$43.29</dd></div><div><dt>Pay by</dt><dd>Fri, Dec 18</dd></div><div><dt>Zelle to</dt><dd>281-738-6812</dd></div></dl>' +
     '<button class="copy" type="button" data-copy="2817386812">Copy Zelle number</button>' +
@@ -421,7 +427,7 @@
         var cur = a || EMPTY;
         row += '<div class="panel"><p>What are you in for, ' + esc(p.name) + '?</p><div class="choices">' +
           choice('game', cur) +
-          (cur.game ? '<div class="sub' + (subFresh ? ' fresh' : '') + '">' + choice('ticket', cur) + (cur.ticket ? '' : BOOK) + '</div>' : '') +
+          (cur.game ? '<div class="sub' + (subFresh ? ' fresh' : '') + '">' + choice('ticket', cur) + (cur.ticket ? '' : BOOK) + SIGN + '</div>' : '') +
           choice('dinner', cur) + choice('bar', cur) + choice('out', cur) + '</div><div class="foot"><p class="status' + (status.bad ? ' bad' : '') + '" id="status" role="status">' + esc(status.text) + '</p>' +
           '<button type="button" class="done" data-done>Done</button></div></div>';
       }
